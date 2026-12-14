@@ -13,7 +13,7 @@ try:
     TENSORBOARD_AVAILABLE = True
 except ImportError:
     TENSORBOARD_AVAILABLE = False
-    SummaryWriter = None
+    SummaryWriter = None  # type: ignore[assignment,misc]
 
 
 def extract_metrics(result: dict[str, Any]) -> dict[str, Any]:
@@ -166,4 +166,4 @@ class TensorBoardLogger(DefaultCallbacks):
         """Close the TensorBoard writer."""
         if self._writer is not None:
             self._writer.close()
-            self._writer = None
+            self._writer = None  # type: ignore[assignment]

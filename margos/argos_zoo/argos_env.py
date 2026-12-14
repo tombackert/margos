@@ -100,7 +100,7 @@ class ArgosEnv(ParallelEnv):
         self._client_timeout_ms = client_timeout_ms
         self._closed = False  # Graceful shutdown state flag
         self._log_threads: list[threading.Thread] = []
-        self._last_return_code = None  # type: Optional[int]
+        self._last_return_code: int | None = None
         self._shutting_down = False
         self._last_positions = (
             None  # positions from latest raw reply (list[list[float]])
@@ -485,7 +485,7 @@ class ArgosEnv(ParallelEnv):
                 self.client.close()
             except Exception:
                 pass
-            self.client = None
+            self.client = None  # type: ignore[assignment]
         if hasattr(self, "sim_process") and self.sim_process:
             if self.sim_process.poll() is None:
                 self.sim_process.terminate()
@@ -503,7 +503,7 @@ class ArgosEnv(ParallelEnv):
                     self.sim_process.stderr.close()
             except Exception:
                 pass
-            self.sim_process = None
+            self.sim_process = None  # type: ignore[assignment]
         self._shutting_down = False
 
     def _apply_seed_and_restart(self, seed: int):

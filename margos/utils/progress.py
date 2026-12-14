@@ -3,6 +3,7 @@
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Any
 
 from rich.console import Console
 from rich.progress import (
@@ -10,6 +11,7 @@ from rich.progress import (
     MofNCompleteColumn,
     Progress,
     SpinnerColumn,
+    TaskID,
     TaskProgressColumn,
     TextColumn,
     TimeElapsedColumn,
@@ -41,7 +43,7 @@ class TrainingProgress:
 
     def __init__(self) -> None:
         self._progress: Progress | None = None
-        self._task_id: int | None = None
+        self._task_id: TaskID | None = None
         self._started = False
 
     def start(self, total: int, description: str = "Training") -> None:
@@ -89,7 +91,7 @@ class TrainingProgress:
             self.start(total or 100)
 
         if self._progress and self._task_id is not None:
-            update_kwargs = {"completed": current, "reward": reward}
+            update_kwargs: dict[str, Any] = {"completed": current, "reward": reward}
             if total is not None:
                 update_kwargs["total"] = total
             if description is not None:
@@ -212,7 +214,7 @@ class OperationProgress:
     def __init__(self, description: str) -> None:
         self._description = description
         self._progress: Progress | None = None
-        self._task_id: int | None = None
+        self._task_id: TaskID | None = None
 
     def __enter__(self) -> "OperationProgress":
         self._progress = Progress(
@@ -236,7 +238,7 @@ class OperationProgress:
     def callback(self, current: int, total: int, description: str = "") -> None:
         """Progress callback for operations."""
         if self._progress and self._task_id is not None:
-            update_kwargs = {"completed": current, "total": total}
+            update_kwargs: dict[str, Any] = {"completed": current, "total": total}
             if description:
                 update_kwargs["description"] = f"{self._description}: {description}"
             self._progress.update(self._task_id, **update_kwargs)

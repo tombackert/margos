@@ -42,7 +42,7 @@ def create_manifest(experiment_dir: Path) -> dict:
 
 def export_bundle(
     experiment_dir: str,
-    output_path: str | None = None,
+    output_path: str | Path | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> str:
     """Create shareable bundle from experiment.

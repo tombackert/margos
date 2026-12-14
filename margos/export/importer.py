@@ -3,6 +3,7 @@
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -53,8 +54,8 @@ def validate_bundle(bundle_path: Path) -> None:
 
 
 def import_bundle(
-    bundle_path: str,
-    target_dir: str | None = None,
+    bundle_path: str | Path,
+    target_dir: str | Path | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> str:
     """Import bundle and prepare for reproduction.
@@ -93,7 +94,7 @@ def import_bundle(
         with zipfile.ZipFile(bundle_path, "r") as zf:
             manifest_data = zf.read("manifest.yaml")
             manifest = yaml.safe_load(manifest_data)
-            exp_name = manifest.get("experiment_name", bundle_path.stem)
+            exp_name: str = manifest.get("experiment_name", bundle_path.stem)
 
         target_dir = Path("experiments") / "imported" / exp_name
     else:
@@ -176,7 +177,7 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
         Includes top-level python/os checks plus package/runtime/build
         sections, with `all_match` and `critical_match` summary flags.
     """
-    result = {}
+    result: dict[str, Any] = {}
 
     # Compare Python version
     bundle_python = bundle_fp.get("python", "unknown")

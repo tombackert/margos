@@ -64,7 +64,7 @@ class ZMQClient:
             self.socket.close(0)
         except Exception:
             pass
-        self.socket = None
+        self.socket = None  # type: ignore[assignment]
 
     def _handshake(self):
         # Simple 'ping' handshake to realign REQ/REP state machine after recovery
@@ -104,7 +104,7 @@ class ZMQClient:
         request = {"command": command, "payload": payload or {}}
 
         attempt = 0
-        last_exc = None
+        last_exc: Exception | None = None
         while attempt <= retries:
             try:
                 self.socket.send_json(request)
@@ -134,6 +134,7 @@ class ZMQClient:
             raise TimeoutError(
                 "No response from C++ simulator within the timeout period"
             ) from last_exc
+        assert last_exc is not None, "retries must be >= 0"
         raise last_exc
 
     def close(self):

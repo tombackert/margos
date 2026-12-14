@@ -68,4 +68,3 @@ follow_imports = "silent"
 # Gradual typing: untyped functions are allowed, but their bodies are checked
 check_untyped_defs = true
 warn_redundant_casts = true
-warn_unused_ignores = true

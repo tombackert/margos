@@ -42,7 +42,7 @@ def _kill_port(port: int) -> None:
         pass
 
 
-def run_experiment(config_path: str) -> str:
+def run_experiment(config_path: str) -> tuple[str, subprocess.Popen[bytes] | None]:
     """Execute full training pipeline.
 
     Steps:
@@ -58,7 +58,8 @@ def run_experiment(config_path: str) -> str:
         config_path: Path to experiment config YAML
 
     Returns:
-        output_dir: Path to results directory
+        (output_dir, tb_process): Path to results directory and the TensorBoard
+        process launched for the run, or None
 
     Raises:
         ConfigNotFoundError: Config file doesn't exist
@@ -94,7 +95,7 @@ def run_experiment(config_path: str) -> str:
 
     # 6. Setup logging
     logger = create_logger(output_dir)
-    callbacks = [logger]
+    callbacks: list[Any] = [logger]
 
     # Add TensorBoard logging if enabled
     if config.training.tensorboard:
