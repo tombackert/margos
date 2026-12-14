@@ -17,12 +17,11 @@ static CMyIPCController::ELogLevel ControllerDefaultLogLevel() {
 }
 
 CMyIPCController::CMyIPCController()
-    : m_pcWheels(NULL),
-      m_pcProximity(NULL),
+    : m_pcWheels(nullptr),
+      m_pcProximity(nullptr),
       m_sCurrentAction("stop"),
       m_sLastAppliedAction("stop"),
-      m_eLogLevel(ControllerDefaultLogLevel()) {
-}
+      m_eLogLevel(ControllerDefaultLogLevel()) {}
 
 void CMyIPCController::CppLog(ELogLevel lvl, const std::string& msg) const {
     if (!Enabled(lvl)) return;
@@ -45,7 +44,7 @@ void CMyIPCController::CppLog(ELogLevel lvl, const std::string& msg) const {
 /*
  * Initialization method.
  */
-void CMyIPCController::Init(TConfigurationNode& t_node) {
+void CMyIPCController::Init(TConfigurationNode& /* t_node */) {
     CppLog(ELogLevel::DEBUG, "Init()");
     try {
         m_pcWheels = GetActuator<CCI_DifferentialSteeringActuator>(
@@ -122,6 +121,7 @@ json CMyIPCController::GetObservation() {
     const auto& tReadings = m_pcProximity->GetReadings();
     json observation;
     std::vector<double> readings_vector;
+    readings_vector.reserve(tReadings.size());
     for (size_t i = 0; i < tReadings.size(); ++i) {
         readings_vector.push_back(tReadings[i].Value);
     }

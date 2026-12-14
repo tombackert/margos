@@ -2,14 +2,17 @@
 # The CI, the same everywhere. .github/workflows/ci.yml runs these jobs on
 # GitHub; run them here before pushing and GitHub sees the same result:
 #
-#   tools/ci.sh              lint + test on a clean checkout of HEAD, as GitHub does
-#   tools/ci.sh lint|test    one job
+#   tools/ci.sh              all jobs on a clean checkout of HEAD, as GitHub does
+#   tools/ci.sh lint|test|build|integration    only these jobs
+#   tools/ci.sh slow         the nightly end-to-end runs (several minutes)
 #   tools/ci.sh --dirty ...  on the working tree instead (uncommitted and ignored files count)
 #   tools/ci.sh lock         re-pin requirements-ci.txt after changing dependencies in pyproject.toml
 #
 # Locally the jobs run in .venv-ci: the Python of .python-version with exactly the
 # packages of requirements-ci.txt (rebuilt when either changes). On GitHub,
 # setup-python provides that Python and the workflow installs the same lock.
+# build and integration need ARGoS (tools/install-argos.sh); without it, run
+# tools/ci.sh lint test.
 set -euo pipefail
 
 ROOT=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
@@ -36,6 +39,55 @@ job_lint() {
 
 job_test() {
     pytest -rfE --durations=10
+}
+
+PLUGIN_DIRS=(argos_plugins/controllers argos_plugins/loop_functions)
+
+require_argos() {
+    if ! command -v argos3 >/dev/null; then
+        echo "The build and integration jobs need ARGoS: tools/install-argos.sh (or run tools/ci.sh lint test)" >&2
+        return 1
+    fi
+}
+
+build_plugins() {
+    # Warnings are errors; the tests load the plugins from argos_plugins/build
+    cmake -S argos_plugins -B argos_plugins/build -DMARGOS_WERROR=ON >/dev/null
+    cmake --build argos_plugins/build --parallel
+}
+
+run_clang_tidy() {
+    # compile_commands.json omits include dirs the compiler searches anyway
+    # (/usr/local/include): name ARGoS's for clang-tidy, whose compiler differs
+    local include args=()
+    include=$(grep '^ARGOS_INCLUDE_DIRS' argos_plugins/build/CMakeCache.txt | cut -d= -f2 | cut -d';' -f1)
+    args+=("--extra-arg=-isystem$include")
+    if [[ "$(uname)" == Darwin ]]; then
+        # Upstream clang on macOS: Apple's SDK, and ARGoS's Apple branch of its headers
+        args+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)" "--extra-arg=-D__apple_build_version__=1")
+    fi
+    find "${PLUGIN_DIRS[@]}" -name '*.cpp' | xargs clang-tidy -p argos_plugins/build --quiet "${args[@]}"
+}
+
+job_build() {
+    require_argos
+    find "${PLUGIN_DIRS[@]}" -name '*.cpp' -o -name '*.h' | xargs clang-format --dry-run --Werror
+    build_plugins
+    run_clang_tidy
+}
+
+job_integration() {
+    require_argos
+    build_plugins >/dev/null
+    # Fail instead of skip when ARGoS or the plugins are missing
+    MARGOS_REQUIRE_ARGOS=1 pytest -m "argos and not slow" -rfE --durations=10
+}
+
+job_slow() {
+    # Nightly on GitHub; not part of the default jobs (several minutes)
+    require_argos
+    build_plugins >/dev/null
+    MARGOS_REQUIRE_ARGOS=1 pytest -m slow -rfE --durations=10
 }
 
 base_python() {
@@ -84,12 +136,12 @@ jobs=()
 for arg in "$@"; do
     case "$arg" in
         --dirty) dirty=1 ;;
-        lint | test) jobs+=("$arg") ;;
+        lint | test | build | integration | slow) jobs+=("$arg") ;;
         lock) lock; exit 0 ;;
-        *) sed -n '2,12p' "$0" >&2; exit 2 ;;
+        *) sed -n '2,15p' "$0" >&2; exit 2 ;;
     esac
 done
-[[ ${#jobs[@]} -gt 0 ]] || jobs=(lint test)
+[[ ${#jobs[@]} -gt 0 ]] || jobs=(lint test build integration)
 
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
     # The workflow set up Python and installed requirements-ci.txt and margos

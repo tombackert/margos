@@ -1,0 +1,29 @@
+name: Nightly
+
+# The slow end-to-end runs: full margos run on ARGoS, and same-seed runs that
+# margos compare must judge strictly reproducible. Too slow for every pull
+# request; a failure here shows up as a failed scheduled run on main.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slow:
+    name: slow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          argos: true
+
+      - name: Run slow
+        run: tools/ci.sh slow

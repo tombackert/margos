@@ -4,9 +4,9 @@ This guide explains how to build the ARGoS plugins and run your first simulation
 
 ## Prerequisites
 
-1. **ARGoS3** installed and accessible via `argos3` command
-2. **CMake** (>= 3.8)
-3. **cppzmq** library installed
+1. **ARGoS3** installed and accessible via `argos3` command. `tools/install-argos.sh [PREFIX]` builds the version CI tests against (default prefix `/usr/local`).
+2. **CMake** (>= 3.18) and a C++17 compiler
+3. **cppzmq** library installed (`brew install cppzmq` / `apt install cppzmq-dev`)
 4. **Python environment** with Margos dependencies
 
 Verify ARGoS installation:
@@ -30,7 +30,7 @@ cmake ..
 make -j4
 ```
 
-This produces:
+This produces (`.dylib` on macOS, `.so` on Linux):
 - `argos_plugins/build/controllers/libmy_ipc_controller.dylib`
 - `argos_plugins/build/loop_functions/libzoo_loop_functions.dylib`
 
@@ -41,7 +41,7 @@ Scenario templates are in `experiments/scenarios/`. They contain placeholders fo
 Create a runnable scenario by substituting the library paths:
 
 ```bash
-# From repo root
+# From repo root (use .so instead of .dylib on Linux)
 CONTROLLER_LIB=$(pwd)/argos_plugins/build/controllers/libmy_ipc_controller.dylib
 LOOP_LIB=$(pwd)/argos_plugins/build/loop_functions/libzoo_loop_functions.dylib
 
@@ -85,18 +85,21 @@ pytest tests/test_argos_zoo.py -v
 
 # Integration tests (requires ARGoS + built plugins)
 pytest tests/test_argos_integration.py -v
+
+# Everything CI checks for the plugins and the bridge
+tools/ci.sh build integration
 ```
 
 ## Troubleshooting
 
 ### CMake can't find ARGoS
-Ensure ARGoS is installed in `/usr/local/lib/argos3/`. If installed elsewhere, set:
+If ARGoS is not installed under a standard prefix such as `/usr/local`, point CMake at it:
 ```bash
-cmake .. -DARGOS_INCLUDE_DIRS=/path/to/argos/include
+cmake .. -DCMAKE_PREFIX_PATH=/path/to/argos/prefix
 ```
 
 ### Library not found at runtime
-ARGoS needs to find the plugin libraries. The scenario file must contain absolute paths to the `.dylib` files.
+ARGoS needs to find the plugin libraries. The scenario file must contain absolute paths to the `.dylib` (macOS) or `.so` (Linux) files.
 
 ### ZMQ connection timeout
 - Increase `startup_delay` (default 3.0 seconds)

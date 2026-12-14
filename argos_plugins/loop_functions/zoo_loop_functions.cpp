@@ -9,6 +9,7 @@
 #include <argos3/core/utility/logging/argos_log.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -44,18 +45,31 @@ void CZooLoopFunctions::LoopLog(ELogLevel lvl, const std::string& msg) const {
 }
 
 // ---------------- Lifecycle -----------------
+namespace {
+constexpr int kDefaultPort = 5555;
+}  // namespace
+
+int CZooLoopFunctions::ParsePort(const char* var, const char* value) const {
+    char* end = nullptr;
+    errno = 0;
+    const long port = std::strtol(value, &end, 10);
+    if (errno != 0 || end == value || *end != '\0' || port < 1 ||
+        port > 65535) {
+        LoopLog(ELogLevel::WARN, std::string("Ignoring invalid ") + var + "='" +
+                                     value + "'; using port " +
+                                     std::to_string(kDefaultPort));
+        return kDefaultPort;
+    }
+    return static_cast<int>(port);
+}
+
 CZooLoopFunctions::CZooLoopFunctions()
     : m_ptZmqContext(nullptr),
       m_ptZmqSocket(nullptr),
       m_eLogLevel(EnvDefaultLogLevel()),
       m_bSawFirstRequest(false),
       m_bHadPendingReply(false),
-      m_unConsecutiveIdle(0) {
-}
-
-CZooLoopFunctions::~CZooLoopFunctions() {
-    Reset();
-}
+      m_unConsecutiveIdle(0) {}
 
 void CZooLoopFunctions::Init(TConfigurationNode& t_node) {
     LoopLog(ELogLevel::DEBUG, "Init()");
@@ -65,20 +79,17 @@ void CZooLoopFunctions::Init(TConfigurationNode& t_node) {
     m_ptZmqSocket->set(zmq::sockopt::rcvtimeo, recv_timeout);
     try {
         // Determine port from XML attribute or environment variables
-        int port = 5555;
-        try {
-            // Try attribute on <loop_functions> or parent nodes
-            if (NodeAttributeExists(t_node, "port")) {
-                GetNodeAttribute(t_node, "port", port);
-            } else if (std::getenv("ARGOS_ZMQ_PORT")) {
-                port = std::atoi(std::getenv("ARGOS_ZMQ_PORT"));
-            } else if (std::getenv("ZOO_ZMQ_PORT")) {
-                port = std::atoi(std::getenv("ZOO_ZMQ_PORT"));
-            } else if (std::getenv("ZMQ_PORT")) {
-                port = std::atoi(std::getenv("ZMQ_PORT"));
+        int port = kDefaultPort;
+        if (NodeAttributeExists(t_node, "port")) {
+            GetNodeAttribute(t_node, "port", port);
+        } else {
+            for (const char* var :
+                 {"ARGOS_ZMQ_PORT", "ZOO_ZMQ_PORT", "ZMQ_PORT"}) {
+                if (const char* value = std::getenv(var)) {
+                    port = ParsePort(var, value);
+                    break;
+                }
             }
-        } catch (...) {
-            // keep default
         }
         std::string endpoint = std::string("tcp://*:") + std::to_string(port);
         m_ptZmqSocket->bind(endpoint);
@@ -115,9 +126,9 @@ void CZooLoopFunctions::PreStep() {
         try {
             zmq_getsockopt(m_ptZmqSocket->handle(), ZMQ_EVENTS, &events,
                            &events_size);
-            bool can_reply =
-                (events & ZMQ_POLLOUT) !=
-                0;  // REP socket ready-to-send (has pending request)
+            // REP socket ready-to-send (has pending request)
+            bool can_reply = (static_cast<unsigned>(events) &
+                              static_cast<unsigned>(ZMQ_POLLOUT)) != 0;
             if (can_reply) {
                 m_bHadPendingReply = true;
                 m_unConsecutiveIdle = 0;
@@ -157,8 +168,11 @@ void CZooLoopFunctions::PreStep() {
             std::string agent_id = "robot_" + std::to_string(i);
             if (actions.contains(agent_id)) {
                 std::string command = actions[agent_id];
-                LoopLog(ELogLevel::DEBUG, std::string("Set action ") +
-                                              agent_id + " -> " + command);
+                if (Enabled(ELogLevel::DEBUG)) {
+                    std::string msg = "Set action ";
+                    msg.append(agent_id).append(" -> ").append(command);
+                    LoopLog(ELogLevel::DEBUG, msg);
+                }
                 m_vecControllers[i]->SetAction(command);
             }
         }
@@ -298,8 +312,8 @@ json CZooLoopFunctions::CollectObservations() {
         LoopLog(ELogLevel::DEBUG,
                 std::string("Proximity shape: ") +
                     std::to_string(proximity.size()) + "x" +
-                    (proximity.size() > 0 ? std::to_string(proximity[0].size())
-                                          : "0"));
+                    (!proximity.empty() ? std::to_string(proximity[0].size())
+                                        : "0"));
         LoopLog(ELogLevel::DEBUG, std::string("Positions: ") + position.dump());
     }
     if (m_bFirstStep) m_bFirstStep = false;

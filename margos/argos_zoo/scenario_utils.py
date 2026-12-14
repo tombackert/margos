@@ -3,6 +3,8 @@
 import tempfile
 from pathlib import Path
 
+from margos.utils.plugins import plugin_paths
+
 
 def get_plugin_paths() -> tuple[Path, Path]:
     """Get absolute paths to built Margos plugin libraries.
@@ -13,16 +15,7 @@ def get_plugin_paths() -> tuple[Path, Path]:
     Raises:
         FileNotFoundError: If plugins are not built
     """
-    # Find repo root by looking for argos_plugins directory
-    current = Path(__file__).resolve()
-    repo_root = current.parent.parent.parent  # argos_zoo -> margos -> repo_root
-
-    controller = (
-        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    )
-    loop_fn = (
-        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
-    )
+    controller, loop_fn = plugin_paths()
 
     if not controller.exists():
         raise FileNotFoundError(

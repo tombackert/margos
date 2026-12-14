@@ -6,6 +6,7 @@
 #include <argos3/plugins/robots/foot-bot/control_interface/ci_footbot_proximity_sensor.h>
 #include <argos3/plugins/robots/generic/control_interface/ci_differential_steering_actuator.h>
 
+#include <cstdint>
 #include <string>
 
 // JSON header
@@ -20,39 +21,43 @@ using json = nlohmann::json;
  */
 class CMyIPCController : public CCI_Controller {
 public:
-    enum class ELogLevel { DEBUG = 0, INFO = 1, WARN = 2, ERROR = 3 };
+    enum class ELogLevel : std::uint8_t {
+        DEBUG = 0,
+        INFO = 1,
+        WARN = 2,
+        ERROR = 3
+    };
 
     /* Class constructor */
     CMyIPCController();
 
     /* Class destructor */
-    virtual ~CMyIPCController() {
-    }
+    ~CMyIPCController() override = default;
 
     /*
      * Initialization method.
      * It is called once when the controller is assigned to a robot.
      */
-    virtual void Init(TConfigurationNode& t_node);
+    void Init(TConfigurationNode& t_node) override;
 
     /*
      * The main control loop of the controller.
      * It is called once per simulation step.
      */
-    virtual void ControlStep();
+    void ControlStep() override;
 
     /*
      * Resets the internal state of the controller.
      * It is called when the reset button is pressed in the GUI.
      */
-    virtual void Reset();
+    void Reset() override;
 
     /*
      * Cleanup method.
      * It is called when the controller is destroyed (e.g., at the end of an
      * experiment).
      */
-    virtual void Destroy();
+    void Destroy() override;
 
     /*
      * Sets the action command for the robot.

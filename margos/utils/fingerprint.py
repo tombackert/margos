@@ -11,6 +11,8 @@ from typing import Any
 
 import yaml
 
+from margos.utils.plugins import plugin_paths
+
 # Key packages to track for reproducibility
 TRACKED_PACKAGES = [
     "ray",
@@ -56,15 +58,11 @@ def capture_fingerprint() -> dict[str, Any]:
         "gpu": _detect_gpu(),
         "argos": _detect_argos_version(),
     }
+    controller_lib, loop_lib = plugin_paths()
     build = {
         "git_commit": _detect_git_commit(),
-        "controller_plugin": _fingerprint_file(
-            _repo_root() / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-        ),
-        "loop_plugin": _fingerprint_file(
-            _repo_root()
-            / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
-        ),
+        "controller_plugin": _fingerprint_file(controller_lib),
+        "loop_plugin": _fingerprint_file(loop_lib),
     }
 
     return {

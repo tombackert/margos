@@ -1,11 +1,51 @@
 """Shared fixtures for Margos tests."""
 
 import json
+import os
+import shutil
+import subprocess
 import zipfile
+from functools import cache
 from pathlib import Path
 
 import pytest
 import yaml
+
+from margos.utils.plugins import plugin_paths
+
+
+@cache
+def _argos_missing() -> str | None:
+    """Why ARGoS tests cannot run here, or None when they can."""
+    if shutil.which("argos3") is None:
+        return "argos3 is not on PATH"
+    try:
+        subprocess.run(
+            ["argos3", "--version"], capture_output=True, timeout=5, check=True
+        )
+    except (subprocess.SubprocessError, OSError) as e:
+        return f"argos3 --version failed: {e}"
+    missing = [str(path) for path in plugin_paths() if not path.exists()]
+    if missing:
+        return "plugins not built: " + ", ".join(missing)
+    return None
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """Skip tests marked `argos` without ARGoS; fail them if MARGOS_REQUIRE_ARGOS=1.
+
+    CI's integration job sets MARGOS_REQUIRE_ARGOS so a broken ARGoS setup
+    cannot turn the bridge tests into silent skips.
+    """
+    if item.get_closest_marker("argos") is None:
+        return
+    reason = _argos_missing()
+    if reason is None:
+        return
+    if os.environ.get("MARGOS_REQUIRE_ARGOS") == "1":
+        pytest.fail(f"ARGoS required but unavailable: {reason}", pytrace=False)
+    pytest.skip(f"ARGoS unavailable: {reason}")
+
 
 # --- Helper functions (used by fixtures and tests) ---
 

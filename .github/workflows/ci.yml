@@ -1,8 +1,13 @@
 name: CI
 
-# Both jobs run tools/ci.sh, with the Python of .python-version and the pinned
+# Every job runs tools/ci.sh, with the Python of .python-version and the pinned
 # packages of requirements-ci.txt. `tools/ci.sh` runs the same jobs locally on
 # a clean checkout of HEAD: green there means green here.
+#
+#   lint         ruff, mypy
+#   test         pytest (tests that need ARGoS skip themselves)
+#   build        ARGoS plugins with -Werror, clang-format, clang-tidy
+#   integration  the Python <-> C++ bridge against a real ARGoS
 
 # Pull requests (forks included) run on pull_request; main runs again after each
 # merge. Branch pushes without a pull request run no CI.
@@ -28,23 +33,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [lint, test]
+        job: [lint, test, build, integration]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - name: Setup
+        uses: ./.github/actions/setup
         with:
-          python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: requirements-ci.txt
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-ci.txt
-          pip install --no-deps -e .
+          argos: ${{ matrix.job == 'build' || matrix.job == 'integration' }}
 
       - name: Run ${{ matrix.job }}
         run: tools/ci.sh ${{ matrix.job }}

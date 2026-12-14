@@ -80,9 +80,10 @@ pip install -e .
 pip install -e ".[ml]"
 ```
 
-Running training also requires **ARGoS 3** and two compiled C++ plugins:
+Running training also requires **ARGoS 3** and two compiled C++ plugins (needs cmake, a C++17 compiler and cppzmq):
 
 ```bash
+tools/install-argos.sh   # the ARGoS version MARGoS is tested against, into /usr/local
 cd argos_plugins && mkdir -p build && cd build
 cmake .. && make -j4
 ```
@@ -154,8 +155,8 @@ docs/           documentation (open docs/index.html)
 ```bash
 pip install -e ".[dev,ml]"
 pre-commit install  # ruff lint + format on every commit
-tools/ci.sh         # lint (ruff, mypy) + test (pytest), exactly as CI runs them
-pytest -m slow      # end-to-end tests (require ARGoS + RLlib)
+tools/ci.sh         # lint, test, build (C++), integration (ARGoS), exactly as CI runs them
+tools/ci.sh slow    # nightly end-to-end and reproducibility runs
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow.
