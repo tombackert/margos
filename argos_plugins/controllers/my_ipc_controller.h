@@ -26,8 +26,7 @@ public:
     CMyIPCController();
 
     /* Class destructor */
-    virtual ~CMyIPCController() {
-    }
+    virtual ~CMyIPCController() {}
 
     /*
      * Initialization method.

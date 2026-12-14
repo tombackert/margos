@@ -50,12 +50,9 @@ CZooLoopFunctions::CZooLoopFunctions()
       m_eLogLevel(EnvDefaultLogLevel()),
       m_bSawFirstRequest(false),
       m_bHadPendingReply(false),
-      m_unConsecutiveIdle(0) {
-}
+      m_unConsecutiveIdle(0) {}
 
-CZooLoopFunctions::~CZooLoopFunctions() {
-    Reset();
-}
+CZooLoopFunctions::~CZooLoopFunctions() { Reset(); }
 
 void CZooLoopFunctions::Init(TConfigurationNode& t_node) {
     LoopLog(ELogLevel::DEBUG, "Init()");

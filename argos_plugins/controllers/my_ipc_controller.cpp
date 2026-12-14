@@ -21,8 +21,7 @@ CMyIPCController::CMyIPCController()
       m_pcProximity(NULL),
       m_sCurrentAction("stop"),
       m_sLastAppliedAction("stop"),
-      m_eLogLevel(ControllerDefaultLogLevel()) {
-}
+      m_eLogLevel(ControllerDefaultLogLevel()) {}
 
 void CMyIPCController::CppLog(ELogLevel lvl, const std::string& msg) const {
     if (!Enabled(lvl)) return;
@@ -45,7 +44,7 @@ void CMyIPCController::CppLog(ELogLevel lvl, const std::string& msg) const {
 /*
  * Initialization method.
  */
-void CMyIPCController::Init(TConfigurationNode& t_node) {
+void CMyIPCController::Init(TConfigurationNode& /* t_node */) {
     CppLog(ELogLevel::DEBUG, "Init()");
     try {
         m_pcWheels = GetActuator<CCI_DifferentialSteeringActuator>(

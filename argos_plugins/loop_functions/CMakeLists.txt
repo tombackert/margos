@@ -2,8 +2,8 @@ add_library(zoo_loop_functions SHARED
    zoo_loop_functions.cpp)
 
 # Find ARGoS libraries directly
-find_library(ARGOS_CORE_LIB argos3core_simulator PATHS /usr/local/lib/argos3 REQUIRED)
-find_library(ARGOS_GENERICROBOT_LIB argos3plugin_simulator_genericrobot PATHS /usr/local/lib/argos3 REQUIRED)
+find_library(ARGOS_CORE_LIB argos3core_simulator HINTS ${ARGOS_LIBRARY_DIR} REQUIRED)
+find_library(ARGOS_GENERICROBOT_LIB argos3plugin_simulator_genericrobot HINTS ${ARGOS_LIBRARY_DIR} REQUIRED)
 
 target_link_libraries(zoo_loop_functions PUBLIC
    my_ipc_controller
@@ -12,8 +12,9 @@ target_link_libraries(zoo_loop_functions PUBLIC
    cppzmq
 )
 
-target_include_directories(zoo_loop_functions PUBLIC
+target_include_directories(zoo_loop_functions SYSTEM PUBLIC
    ${ARGOS_INCLUDE_DIRS}
-   "${CMAKE_SOURCE_DIR}/common"
+   "${CMAKE_SOURCE_DIR}/common")
+target_include_directories(zoo_loop_functions PUBLIC
    "${CMAKE_SOURCE_DIR}/controllers"
 )

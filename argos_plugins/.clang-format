@@ -1,0 +1,4 @@
+# Style of the MARGoS plugins; tools/ci.sh build checks it.
+BasedOnStyle: Google
+IndentWidth: 4
+AccessModifierOffset: -4

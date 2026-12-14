@@ -1,8 +1,13 @@
 name: CI
 
-# Both jobs run tools/ci.sh, with the Python of .python-version and the pinned
+# Every job runs tools/ci.sh, with the Python of .python-version and the pinned
 # packages of requirements-ci.txt. `tools/ci.sh` runs the same jobs locally on
 # a clean checkout of HEAD: green there means green here.
+#
+#   lint         ruff, mypy
+#   test         pytest (tests that need ARGoS skip themselves)
+#   build        ARGoS plugins with -Werror, clang-format, clang-tidy
+#   integration  the Python <-> C++ bridge against a real ARGoS
 
 # Pull requests (forks included) run on pull_request; main runs again after each
 # merge. Branch pushes without a pull request run no CI.
@@ -28,7 +33,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [lint, test]
+        job: [lint, test, build, integration]
+    env:
+      NEEDS_ARGOS: ${{ matrix.job == 'build' || matrix.job == 'integration' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,6 +52,31 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-ci.txt
           pip install --no-deps -e .
+
+      - name: Install C++ toolchain and ZeroMQ
+        if: env.NEEDS_ARGOS == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ libzmq3-dev cppzmq-dev
+
+      - name: Restore ARGoS
+        if: env.NEEDS_ARGOS == 'true'
+        id: argos
+        uses: actions/cache@v6
+        with:
+          path: ~/argos3
+          key: argos3-ubuntu-24.04-${{ hashFiles('tools/install-argos.sh') }}
+
+      - name: Build ARGoS
+        if: env.NEEDS_ARGOS == 'true' && steps.argos.outputs.cache-hit != 'true'
+        run: tools/install-argos.sh ~/argos3
+
+      - name: Put ARGoS on the path
+        if: env.NEEDS_ARGOS == 'true'
+        run: |
+          echo "$HOME/argos3/bin" >> "$GITHUB_PATH"
+          echo "CMAKE_PREFIX_PATH=$HOME/argos3" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/argos3/lib/argos3" >> "$GITHUB_ENV"
 
       - name: Run ${{ matrix.job }}
         run: tools/ci.sh ${{ matrix.job }}
