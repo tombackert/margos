@@ -8,7 +8,7 @@
 <p><strong>Research infrastructure for reproducible Multi-Agent Reinforcement Learning experiments.</strong></p>
 
 <p>
-  <a href="https://github.com/tombackert/margos/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/tombackert/margos/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/tombackert/margos/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tombackert/margos/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="RL" src="https://img.shields.io/badge/RL-Ray%20RLlib%20%C2%B7%20PyTorch-EE4C2C">
   <img alt="Simulator" src="https://img.shields.io/badge/simulator-ARGoS%203-4f46e5">
@@ -152,11 +152,13 @@ docs/           documentation (open docs/index.html)
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest            # fast unit tests (slow e2e excluded by default)
-pytest -m slow    # end-to-end tests (require ARGoS + RLlib)
-ruff check .
+pip install -e ".[dev,ml]"
+pre-commit install  # ruff lint + format on every commit
+tools/ci.sh         # lint (ruff, mypy) + test (pytest), exactly as CI runs them
+pytest -m slow      # end-to-end tests (require ARGoS + RLlib)
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow.
 
 ## Citation
 

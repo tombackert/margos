@@ -387,7 +387,7 @@ pip install -e .
 # add the ML / simulation stack (RLlib, PyTorch, PettingZoo, ZeroMQ, …)
 pip install -e ".[ml]"
 
-# add developer tooling (pytest, ruff, type stubs)
+# add developer tooling (pytest, ruff, mypy, pre-commit, type stubs)
 pip install -e ".[dev]"</code></pre>
         <p>This registers two console scripts: <code>margos</code> and its short alias <code>p</code>.
         Requires Python <code>&gt;= 3.10</code>.</p>
@@ -1282,8 +1282,9 @@ pytest tests/test_config.py -v</code></pre>
           </tbody>
         </table>
 
-        <h2>Linting</h2>
-        <pre><code>ruff check .              # line length 88, target py310</code></pre>
+        <h2>Linting and CI</h2>
+        <pre><code>tools/ci.sh               # lint (ruff check, ruff format, mypy) + test (pytest), as CI runs them</code></pre>
+        <p>See <code>CONTRIBUTING.md</code> for the branch and pull request workflow.</p>
         <div class="footer-note">
           MARGoS v0.1.0 · Research infrastructure for reproducible MARL experiments.
           This documentation covers the software only; research design is described in the thesis.
