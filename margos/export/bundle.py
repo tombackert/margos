@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from margos import __version__
 from margos.utils.errors import MargosError
 
 
@@ -36,7 +37,7 @@ def create_manifest(experiment_dir: Path) -> dict:
         "version": "1.0",
         "experiment_name": experiment_dir.name,
         "exported_at": datetime.now().isoformat(timespec="seconds"),
-        "margos_version": "0.1.0",
+        "margos_version": __version__,
     }
 
 
