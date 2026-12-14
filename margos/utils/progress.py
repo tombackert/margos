@@ -66,9 +66,7 @@ class TrainingProgress:
             refresh_per_second=4,
         )
         self._progress.start()
-        self._task_id = self._progress.add_task(
-            description, total=total, reward=0.0
-        )
+        self._task_id = self._progress.add_task(description, total=total, reward=0.0)
         self._started = True
 
     def update(
@@ -120,7 +118,9 @@ class TrainingProgress:
 
 
 @contextmanager
-def training_progress(total: int, description: str = "Training") -> Iterator[TrainingProgress]:
+def training_progress(
+    total: int, description: str = "Training"
+) -> Iterator[TrainingProgress]:
     """Context manager for training progress.
 
     Usage:
@@ -175,7 +175,9 @@ def progress_bar(total: int, description: str = "Processing") -> Iterator[Progre
 
 
 @contextmanager
-def mock_progress(description: str, steps: int = 10, duration: float = MIN_DISPLAY_TIME) -> Iterator[None]:
+def mock_progress(
+    description: str, steps: int = 10, duration: float = MIN_DISPLAY_TIME
+) -> Iterator[None]:
     """Display a mock progress bar that fills over a duration.
 
     Useful for stub operations that complete instantly but should show progress.

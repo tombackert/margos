@@ -48,6 +48,7 @@ def generate_report(experiment_dir: str, reference_dir: str = None) -> str:
     """Generate analysis report for experiment."""
     pass
 
+
 def plot_learning_curve(log_path: str, output_path: str):
     """Generate learning curve plot from metrics log."""
     pass
@@ -69,6 +70,7 @@ def compare_runs(run_dir: str, reference_dir: str, tolerance: float = 0.01) -> d
         }
     """
     pass
+
 
 def calculate_auc(log_path: str) -> float:
     """Calculate area under learning curve."""
@@ -99,6 +101,7 @@ def export_bundle(experiment_dir: str, output_path: str = None) -> str:
     """Create shareable bundle from experiment."""
     pass
 
+
 def create_manifest(experiment_dir: str) -> dict:
     """Create bundle manifest with metadata."""
     pass
@@ -109,6 +112,7 @@ def create_manifest(experiment_dir: str) -> dict:
 def import_bundle(bundle_path: str, target_dir: str = None) -> str:
     """Import bundle and prepare for reproduction."""
     pass
+
 
 def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
     """
@@ -185,7 +189,7 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
       "final_reward_deviation": float,  # as percentage
       "auc_match": bool,
       "auc_deviation": float,  # as percentage
-      "passed": bool  # both within tolerance
+      "passed": bool,  # both within tolerance
   }
   ```
 - [ ] Handle edge cases: missing reference, empty logs

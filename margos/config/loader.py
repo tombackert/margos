@@ -143,7 +143,9 @@ def save_frozen_config(config: MargosConfig, output_dir: Path) -> Path:
     return config_path
 
 
-def read_config_hash(output_dir: str | Path) -> tuple[str, Literal["config_hash.txt", "config.yaml"]]:
+def read_config_hash(
+    output_dir: str | Path,
+) -> tuple[str, Literal["config_hash.txt", "config.yaml"]]:
     """Read an experiment config hash from artifacts.
 
     Prefers the persisted ``config_hash.txt`` artifact. If it is missing,

@@ -52,8 +52,12 @@ def create_experiment_dir(
     # Create config.yaml
     config = {
         "experiment": {"name": path.name, "seed": 42},
-        "scenario": {"file": str(scenario_path) if scenario_path else "/path/to/scenario.argos"},
-        "training": {"script": str(script_path) if script_path else "/path/to/train.py"},
+        "scenario": {
+            "file": str(scenario_path) if scenario_path else "/path/to/scenario.argos"
+        },
+        "training": {
+            "script": str(script_path) if script_path else "/path/to/train.py"
+        },
         "output": {"dir": "results/"},
     }
     (path / "config.yaml").write_text(yaml.dump(config))

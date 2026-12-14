@@ -182,7 +182,9 @@ class TestExportBundle:
         """Bundle contains scenario file when it exists."""
         scenario_path = tmp_path / "scenario.argos"
         scenario_path.write_text("<argos>test</argos>")
-        exp_dir = create_minimal_experiment(tmp_path / "exp", scenario_path=scenario_path)
+        exp_dir = create_minimal_experiment(
+            tmp_path / "exp", scenario_path=scenario_path
+        )
         output_path = tmp_path / "test.zip"
 
         export_bundle(str(exp_dir), str(output_path))

@@ -12,7 +12,13 @@ class TestCreateOutputDir:
 
     def test_creates_directory(self, tmp_path: Path) -> None:
         """Output directory is created."""
-        from margos.config.schema import MargosConfig, ExperimentConfig, ScenarioConfig, TrainingConfig, OutputConfig
+        from margos.config.schema import (
+            MargosConfig,
+            ExperimentConfig,
+            ScenarioConfig,
+            TrainingConfig,
+            OutputConfig,
+        )
         from margos.orchestrator import create_output_dir
 
         config = MargosConfig(
@@ -29,7 +35,13 @@ class TestCreateOutputDir:
 
     def test_creates_logs_subdir(self, tmp_path: Path) -> None:
         """Logs subdirectory is created."""
-        from margos.config.schema import MargosConfig, ExperimentConfig, ScenarioConfig, TrainingConfig, OutputConfig
+        from margos.config.schema import (
+            MargosConfig,
+            ExperimentConfig,
+            ScenarioConfig,
+            TrainingConfig,
+            OutputConfig,
+        )
         from margos.orchestrator import create_output_dir
 
         config = MargosConfig(
@@ -46,7 +58,13 @@ class TestCreateOutputDir:
 
     def test_creates_checkpoints_subdir(self, tmp_path: Path) -> None:
         """Checkpoints subdirectory is created."""
-        from margos.config.schema import MargosConfig, ExperimentConfig, ScenarioConfig, TrainingConfig, OutputConfig
+        from margos.config.schema import (
+            MargosConfig,
+            ExperimentConfig,
+            ScenarioConfig,
+            TrainingConfig,
+            OutputConfig,
+        )
         from margos.orchestrator import create_output_dir
 
         config = MargosConfig(
@@ -63,7 +81,13 @@ class TestCreateOutputDir:
 
     def test_directory_name_format(self, tmp_path: Path) -> None:
         """Directory name follows expected format."""
-        from margos.config.schema import MargosConfig, ExperimentConfig, ScenarioConfig, TrainingConfig, OutputConfig
+        from margos.config.schema import (
+            MargosConfig,
+            ExperimentConfig,
+            ScenarioConfig,
+            TrainingConfig,
+            OutputConfig,
+        )
         from margos.orchestrator import create_output_dir
 
         config = MargosConfig(
@@ -78,7 +102,7 @@ class TestCreateOutputDir:
         # Name should be my_experiment_YYYYMMDD-HHMMSS
         assert output_dir.name.startswith("my_experiment_")
         # Check timestamp format (8 digits, dash, 6 digits)
-        timestamp_part = output_dir.name[len("my_experiment_"):]
+        timestamp_part = output_dir.name[len("my_experiment_") :]
         assert len(timestamp_part) == 15  # YYYYMMDD-HHMMSS
         assert timestamp_part[8] == "-"
 
@@ -141,7 +165,13 @@ class TestExecuteTrainingScript:
 
     def test_valid_script_executes(self, tmp_path: Path) -> None:
         """Valid training script executes successfully."""
-        from margos.config.schema import MargosConfig, ExperimentConfig, ScenarioConfig, TrainingConfig, OutputConfig
+        from margos.config.schema import (
+            MargosConfig,
+            ExperimentConfig,
+            ScenarioConfig,
+            TrainingConfig,
+            OutputConfig,
+        )
         from margos.orchestrator import execute_training_script
 
         # Create valid training script
@@ -308,7 +338,9 @@ def main(config, callbacks, output_dir):
         results_dir.mkdir(parents=True)
 
         (scenarios_dir / "test.argos").write_text("<argos></argos>")
-        (training_dir / "train.py").write_text("def main(config, callbacks, output_dir): pass")
+        (training_dir / "train.py").write_text(
+            "def main(config, callbacks, output_dir): pass"
+        )
 
         config_file = configs_dir / "integrity.yaml"
         config_file.write_text(

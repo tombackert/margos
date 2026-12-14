@@ -30,7 +30,9 @@ from margos.utils.seeds import set_all_seeds
 def _kill_port(port: int) -> None:
     """Kill any process listening on the given port."""
     try:
-        result = subprocess.run(["lsof", "-ti", f":{port}"], capture_output=True, text=True)
+        result = subprocess.run(
+            ["lsof", "-ti", f":{port}"], capture_output=True, text=True
+        )
         for pid_str in result.stdout.strip().split("\n"):
             if pid_str:
                 os.kill(int(pid_str), signal.SIGKILL)
@@ -108,23 +110,37 @@ def run_experiment(config_path: str) -> str:
             _kill_port(6006)
             tb_dir = (output_dir / "tensorboard").resolve()
             tb_process = subprocess.Popen(
-                ["tensorboard", "--logdir", str(tb_dir), "--port", "6006", "--reload_interval", "5"],
+                [
+                    "tensorboard",
+                    "--logdir",
+                    str(tb_dir),
+                    "--port",
+                    "6006",
+                    "--reload_interval",
+                    "5",
+                ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
             )
             from rich.console import Console
-            Console().print("TensorBoard running at [link=http://localhost:6006]http://localhost:6006[/link]")
+
+            Console().print(
+                "TensorBoard running at [link=http://localhost:6006]http://localhost:6006[/link]"
+            )
         except FileNotFoundError:
             from rich.console import Console
-            Console().print("[yellow]Warning: tensorboard not found, skipping auto-launch[/yellow]")
+
+            Console().print(
+                "[yellow]Warning: tensorboard not found, skipping auto-launch[/yellow]"
+            )
 
     try:
         execute_training_script(script_path, config, callbacks, output_dir)
         verify_config_integrity(output_dir, config_hash)
     finally:
         for cb in callbacks:
-            if hasattr(cb, 'close'):
+            if hasattr(cb, "close"):
                 cb.close()
 
     return str(output_dir), tb_process

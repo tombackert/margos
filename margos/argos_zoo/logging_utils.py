@@ -8,6 +8,7 @@ Provides:
 Rationale: Avoid pulling in Python's full logging configuration complexity for
 this small project while enabling a quiet / reduced output mode in CI and tests.
 """
+
 from __future__ import annotations
 import json
 import sys

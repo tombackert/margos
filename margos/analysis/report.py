@@ -18,7 +18,9 @@ matplotlib.use("Agg")
 class ReportError(MargosError):
     """Raised when report generation fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,
@@ -252,8 +254,12 @@ def format_comparison(comparison: dict) -> str:
     repro_status = "PASSED" if comparison["repro_pass"] else "FAILED"
 
     # Build table
-    header = "| Metric       | Run          | Reference    | Deviation / Source | Match |"
-    separator = "|--------------|--------------|--------------|--------------------|-------|"
+    header = (
+        "| Metric       | Run          | Reference    | Deviation / Source | Match |"
+    )
+    separator = (
+        "|--------------|--------------|--------------|--------------------|-------|"
+    )
 
     tail_match = "Yes" if comparison["tail_reward_mean_match"] else "No"
     auc_match = "Yes" if comparison["auc_match"] else "No"

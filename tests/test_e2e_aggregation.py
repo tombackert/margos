@@ -43,8 +43,12 @@ def argos_available() -> bool:
 def margos_plugins_available() -> bool:
     """Check if Margos plugins are built."""
     repo_root = Path(__file__).parent.parent
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
     return controller.exists() and loop_fn.exists()
 
 
@@ -117,7 +121,9 @@ class TestAggregationScenarioE2E:
 
     def test_scenario_file_exists(self, repo_root: Path) -> None:
         """ARGoS scenario file exists and is valid XML."""
-        scenario_path = repo_root / "experiments" / "scenarios" / "footbot_aggregation.argos"
+        scenario_path = (
+            repo_root / "experiments" / "scenarios" / "footbot_aggregation.argos"
+        )
         assert scenario_path.exists(), f"Scenario not found: {scenario_path}"
 
         content = scenario_path.read_text()
@@ -153,7 +159,9 @@ class TestAggregationScenarioE2E:
         output_dirs = list(results_dir.glob("aggregation_smoke_*"))
         assert len(output_dirs) == 1
 
-    def test_output_directory_structure(self, experiment_setup: dict[str, Path]) -> None:
+    def test_output_directory_structure(
+        self, experiment_setup: dict[str, Path]
+    ) -> None:
         """Output directory has correct structure per docs."""
         config_path = experiment_setup["config_path"]
         results_dir = experiment_setup["results_dir"]
@@ -172,7 +180,9 @@ class TestAggregationScenarioE2E:
         assert (output_dir / "env_fingerprint.yaml").exists(), "Fingerprint missing"
         assert (output_dir / "logs").is_dir(), "Logs directory missing"
         assert (output_dir / "checkpoints").is_dir(), "Checkpoints directory missing"
-        assert (output_dir / "checkpoints" / "final").is_dir(), "Final checkpoint missing"
+        assert (output_dir / "checkpoints" / "final").is_dir(), (
+            "Final checkpoint missing"
+        )
 
     def test_metrics_logged_to_jsonl(self, experiment_setup: dict[str, Path]) -> None:
         """Metrics are logged to logs/metrics.jsonl."""
@@ -217,7 +227,9 @@ class TestAggregationScenarioE2E:
             metrics_file = output_dir / "logs" / "metrics.jsonl"
             if not metrics_file.exists():
                 return None
-            lines = [l for l in metrics_file.read_text().strip().split("\n") if l.strip()]
+            lines = [
+                l for l in metrics_file.read_text().strip().split("\n") if l.strip()
+            ]
             if not lines:
                 return None
             last_entry = json.loads(lines[-1])
@@ -295,7 +307,9 @@ class TestAggregationFilesExist:
     def test_scenario_file_exists(self) -> None:
         """footbot_aggregation.argos exists."""
         repo_root = Path(__file__).parent.parent
-        scenario_path = repo_root / "experiments" / "scenarios" / "footbot_aggregation.argos"
+        scenario_path = (
+            repo_root / "experiments" / "scenarios" / "footbot_aggregation.argos"
+        )
         assert scenario_path.exists()
 
     def test_training_script_exists(self) -> None:

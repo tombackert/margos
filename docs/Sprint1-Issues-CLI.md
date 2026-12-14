@@ -141,8 +141,12 @@ The `run` command is the primary entry point for users. It should be as simple a
 ```python
 @app.command()
 def run(
-    experiment: str = typer.Argument(..., help="Experiment name (from experiments/configs/)"),
-    config_dir: str = typer.Option("experiments/configs", help="Config directory (override default)")
+    experiment: str = typer.Argument(
+        ..., help="Experiment name (from experiments/configs/)"
+    ),
+    config_dir: str = typer.Option(
+        "experiments/configs", help="Config directory (override default)"
+    ),
 ):
     """Run an experiment from config file."""
 ```
@@ -223,7 +227,9 @@ Implement the `report` command that generates analysis for an experiment.
 def report(
     experiment: str = typer.Argument(..., help="Experiment ID (from results/)"),
     reference: str = typer.Option(None, help="Reference experiment for comparison"),
-    results_dir: str = typer.Option("results", help="Results directory (override default)")
+    results_dir: str = typer.Option(
+        "results", help="Results directory (override default)"
+    ),
 ):
     """Generate report for an experiment."""
 ```
@@ -299,7 +305,9 @@ Implement the `export` command that bundles an experiment for sharing.
 @app.command()
 def export(
     experiment: str = typer.Argument(..., help="Experiment ID to export"),
-    output: str = typer.Option(None, help="Output bundle path (default: bundles/<experiment>.zip)")
+    output: str = typer.Option(
+        None, help="Output bundle path (default: bundles/<experiment>.zip)"
+    ),
 ):
     """Export experiment to shareable bundle."""
 ```
@@ -375,7 +383,9 @@ Note: In code, use `import_` as function name (Typer maps to `import` in CLI).
 @app.command("import")  # Explicit name mapping
 def import_(
     bundle: str = typer.Argument(..., help="Bundle file to import"),
-    bundles_dir: str = typer.Option("bundles", help="Bundles directory (override default)")
+    bundles_dir: str = typer.Option(
+        "bundles", help="Bundles directory (override default)"
+    ),
 ):
     """Import experiment bundle."""
 ```
@@ -467,14 +477,21 @@ Error: <What went wrong>
           self.context = context or {}
           self.fix = fix
 
+
   def display_error(error: MargosError):
       """Format and display error to user."""
   ```
 - [ ] Create common error types:
   ```python
   class ConfigNotFoundError(MargosError): ...
+
+
   class ExperimentNotFoundError(MargosError): ...
+
+
   class BundleNotFoundError(MargosError): ...
+
+
   class ValidationError(MargosError): ...
   ```
 - [ ] Add global exception handler to CLI app

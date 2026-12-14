@@ -2,6 +2,7 @@
 
 Replaces stdout prints with a lightweight logger to allow quiet/test modes.
 """
+
 import zmq  # type: ignore[import-untyped]
 import time
 from typing import Optional
@@ -42,9 +43,7 @@ class ZMQClient:
 
         self.poller = zmq.Poller()
         self._create_socket()
-        self.logger.debug(
-            "ZMQClient initialized", port=port, timeout_ms=timeout_ms
-        )
+        self.logger.debug("ZMQClient initialized", port=port, timeout_ms=timeout_ms)
 
     def _create_socket(self):
         # (Re)create and register a REQ socket
@@ -101,10 +100,7 @@ class ZMQClient:
         Raises:
             TimeoutError: If no reply is received within the specified timeout.
         """
-        request = {
-            "command": command,
-            "payload": payload or {}
-        }
+        request = {"command": command, "payload": payload or {}}
 
         attempt = 0
         last_exc = None
@@ -135,7 +131,8 @@ class ZMQClient:
         # Exhausted
         if isinstance(last_exc, TimeoutError):
             raise TimeoutError(
-                "No response from C++ simulator within the timeout period") from last_exc
+                "No response from C++ simulator within the timeout period"
+            ) from last_exc
         raise last_exc
 
     def close(self):

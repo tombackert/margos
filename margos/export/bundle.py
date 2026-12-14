@@ -13,7 +13,9 @@ from margos.utils.errors import MargosError
 class BundleError(MargosError):
     """Raised when bundle creation fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,

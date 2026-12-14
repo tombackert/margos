@@ -35,16 +35,24 @@ def argos_available() -> bool:
 def margos_plugins_available() -> bool:
     """Check if Margos plugins are built."""
     repo_root = Path(__file__).parent.parent
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
     return controller.exists() and loop_fn.exists()
 
 
 def get_plugin_paths() -> tuple[Path, Path]:
     """Get absolute paths to built plugin libraries."""
     repo_root = Path(__file__).parent.parent
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
     return controller.resolve(), loop_fn.resolve()
 
 

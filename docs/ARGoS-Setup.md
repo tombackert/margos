@@ -72,7 +72,7 @@ print(f"Agents: {env.agents}")
 for step in range(10):
     actions = {agent: env.action_space(agent).sample() for agent in env.agents}
     obs, rewards, terms, truncs, infos = env.step(actions)
-    print(f"Step {step}: reward={sum(rewards.values())/len(rewards):.4f}")
+    print(f"Step {step}: reward={sum(rewards.values()) / len(rewards):.4f}")
 
 env.close()
 ```

@@ -149,11 +149,17 @@ class TensorBoardLogger(DefaultCallbacks):
 
         # Log to TensorBoard
         if metrics.get("episode_reward_mean") is not None:
-            self._writer.add_scalar("reward/mean", metrics["episode_reward_mean"], iteration)
+            self._writer.add_scalar(
+                "reward/mean", metrics["episode_reward_mean"], iteration
+            )
         if metrics.get("episode_reward_min") is not None:
-            self._writer.add_scalar("reward/min", metrics["episode_reward_min"], iteration)
+            self._writer.add_scalar(
+                "reward/min", metrics["episode_reward_min"], iteration
+            )
         if metrics.get("episode_reward_max") is not None:
-            self._writer.add_scalar("reward/max", metrics["episode_reward_max"], iteration)
+            self._writer.add_scalar(
+                "reward/max", metrics["episode_reward_max"], iteration
+            )
         self._writer.flush()
 
     def close(self) -> None:

@@ -67,7 +67,9 @@ def main(
         enable_rl_module_and_learner=False,
         enable_env_runner_and_connector_v2=False,
     )
-    algo_config = algo_config.environment("aggregation", env_config={"seed": experiment_seed})
+    algo_config = algo_config.environment(
+        "aggregation", env_config={"seed": experiment_seed}
+    )
     algo_config = algo_config.framework("torch")
     algo_config = algo_config.debugging(seed=experiment_seed)
     algo_config = algo_config.env_runners(
@@ -75,11 +77,11 @@ def main(
         rollout_fragment_length="auto",  # aligns with train_batch_size, no episode truncation
     )
     algo_config = algo_config.training(
-        entropy_coeff=0.01,              # exploration pressure on Discrete(5)
+        entropy_coeff=0.01,  # exploration pressure on Discrete(5)
     )
-    algo_config.train_batch_size = 2000     # ~20 complete episodes per update
-    algo_config.sgd_minibatch_size = 500    # 25% of train_batch_size (standard PPO)
-    algo_config.num_sgd_iter = 10           # standard PPO default
+    algo_config.train_batch_size = 2000  # ~20 complete episodes per update
+    algo_config.sgd_minibatch_size = 500  # 25% of train_batch_size (standard PPO)
+    algo_config.num_sgd_iter = 10  # standard PPO default
     algo = algo_config.build()
 
     if progress:

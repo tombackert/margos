@@ -378,9 +378,9 @@ class ArgosEnv(ParallelEnv):
             assert "proximity" in obs, "Missing 'proximity' key in observation"
             prox = obs["proximity"]
             assert prox.shape == (24,), f"Proximity shape mismatch: {prox.shape}"
-            assert (prox >= 0).all() and (
-                prox <= 1
-            ).all(), "Proximity values not in [0,1]"
+            assert (prox >= 0).all() and (prox <= 1).all(), (
+                "Proximity values not in [0,1]"
+            )
             assert space.contains(obs), "Observation not contained in declared space"
         return True
 

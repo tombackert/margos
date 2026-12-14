@@ -81,11 +81,19 @@ def _install_fake_training_stack(monkeypatch, env_ctor_calls: list[dict]) -> Non
 
     monkeypatch.setitem(sys.modules, "ray", types.ModuleType("ray"))
     monkeypatch.setitem(sys.modules, "ray.rllib", types.ModuleType("ray.rllib"))
-    monkeypatch.setitem(sys.modules, "ray.rllib.algorithms", types.ModuleType("ray.rllib.algorithms"))
+    monkeypatch.setitem(
+        sys.modules, "ray.rllib.algorithms", types.ModuleType("ray.rllib.algorithms")
+    )
     monkeypatch.setitem(sys.modules, "ray.rllib.algorithms.ppo", ppo_module)
     monkeypatch.setitem(sys.modules, "ray.rllib.env", types.ModuleType("ray.rllib.env"))
-    monkeypatch.setitem(sys.modules, "ray.rllib.env.wrappers", types.ModuleType("ray.rllib.env.wrappers"))
-    monkeypatch.setitem(sys.modules, "ray.rllib.env.wrappers.pettingzoo_env", wrapper_module)
+    monkeypatch.setitem(
+        sys.modules,
+        "ray.rllib.env.wrappers",
+        types.ModuleType("ray.rllib.env.wrappers"),
+    )
+    monkeypatch.setitem(
+        sys.modules, "ray.rllib.env.wrappers.pettingzoo_env", wrapper_module
+    )
     monkeypatch.setitem(sys.modules, "ray.tune", types.ModuleType("ray.tune"))
     monkeypatch.setitem(sys.modules, "ray.tune.registry", registry_module)
 
@@ -103,7 +111,9 @@ def _install_fake_training_stack(monkeypatch, env_ctor_calls: list[dict]) -> Non
     monkeypatch.setattr(argos_zoo, "aggregation_reward", object())
 
 
-def test_aggregation_main_propagates_seed_to_rllib_and_argos(tmp_path: Path, monkeypatch) -> None:
+def test_aggregation_main_propagates_seed_to_rllib_and_argos(
+    tmp_path: Path, monkeypatch
+) -> None:
     """Aggregation training uses the configured seed for RLlib and ARGoS."""
     from experiments.training import aggregation
 
@@ -129,7 +139,9 @@ def test_aggregation_main_propagates_seed_to_rllib_and_argos(tmp_path: Path, mon
     assert env_ctor_calls[0]["argos_file"] == "scenario.argos.prepared"
 
 
-def test_srq5_main_propagates_seed_to_rllib_and_argos(tmp_path: Path, monkeypatch) -> None:
+def test_srq5_main_propagates_seed_to_rllib_and_argos(
+    tmp_path: Path, monkeypatch
+) -> None:
     """SRQ5 training uses the configured seed for RLlib and ARGoS."""
     from experiments.training import srq5
 

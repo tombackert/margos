@@ -102,11 +102,17 @@ def create_grouped_selection_table(
     table.add_column("Source", style=STYLE_PATH)
 
     for source in group_labels:
-        source_items = [(idx, s, name) for idx, (s, name) in enumerate(options, 1) if s == source]
+        source_items = [
+            (idx, s, name) for idx, (s, name) in enumerate(options, 1) if s == source
+        ]
         for idx, s, name in source_items:
             source_label = group_labels.get(s, s)
             if s == "imported":
-                table.add_row(str(idx), f"{name} [{STYLE_IMPORTED}](imported)[/{STYLE_IMPORTED}]", source_label)
+                table.add_row(
+                    str(idx),
+                    f"{name} [{STYLE_IMPORTED}](imported)[/{STYLE_IMPORTED}]",
+                    source_label,
+                )
             else:
                 table.add_row(str(idx), name, source_label)
 
@@ -149,11 +155,17 @@ def create_comparison_table(comparison: dict) -> Table:
     handoff_match_text = f"[{handoff_style}]{handoff_status}[/{handoff_style}]"
     repro_match_text = f"[{repro_style}]{repro_status}[/{repro_style}]"
     table.add_row("SRQ5 Handoff", "-", "-", "reward mean only", handoff_match_text)
-    table.add_row("SRQ3 Strict", "-", "-", "reward + AUC + config checks", repro_match_text)
+    table.add_row(
+        "SRQ3 Strict", "-", "-", "reward + AUC + config checks", repro_match_text
+    )
 
     # Tail reward mean row
     final_match = comparison["tail_reward_mean_match"]
-    final_match_text = f"[{STYLE_OK}]Yes[/{STYLE_OK}]" if final_match else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    final_match_text = (
+        f"[{STYLE_OK}]Yes[/{STYLE_OK}]"
+        if final_match
+        else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    )
     table.add_row(
         f"Reward Mean (last {comparison['reward_window']})",
         f"{comparison['tail_reward_mean_run']:.4f}",
@@ -168,7 +180,11 @@ def create_comparison_table(comparison: dict) -> Table:
 
     # AUC remains visible because it gates strict SRQ3 reproducibility.
     auc_match = comparison["auc_match"]
-    auc_match_text = f"[{STYLE_OK}]Yes[/{STYLE_OK}]" if auc_match else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    auc_match_text = (
+        f"[{STYLE_OK}]Yes[/{STYLE_OK}]"
+        if auc_match
+        else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    )
     table.add_row(
         "AUC (SRQ3)",
         f"{comparison['auc_run']:.4f}",
@@ -179,7 +195,11 @@ def create_comparison_table(comparison: dict) -> Table:
 
     # Config row
     config_match = comparison["config_hash_match"]
-    config_match_text = f"[{STYLE_OK}]Yes[/{STYLE_OK}]" if config_match else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    config_match_text = (
+        f"[{STYLE_OK}]Yes[/{STYLE_OK}]"
+        if config_match
+        else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    )
     run_hash = comparison["config_hash_run"]
     ref_hash = comparison["config_hash_ref"]
     table.add_row(
@@ -191,7 +211,11 @@ def create_comparison_table(comparison: dict) -> Table:
     )
 
     integrity_match = comparison["config_integrity_match"]
-    integrity_match_text = f"[{STYLE_OK}]Yes[/{STYLE_OK}]" if integrity_match else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    integrity_match_text = (
+        f"[{STYLE_OK}]Yes[/{STYLE_OK}]"
+        if integrity_match
+        else f"[{STYLE_FAIL}]No[/{STYLE_FAIL}]"
+    )
     table.add_row(
         "Config Integrity",
         "pass" if comparison["config_integrity_run"]["match"] else "fail",
@@ -235,7 +259,11 @@ def create_fingerprint_table(comparison: dict) -> Table:
     table.add_column("Status", justify="center")
 
     def status_text(match: bool) -> str:
-        return f"[{STYLE_OK}]OK[/{STYLE_OK}]" if match else f"[{STYLE_FAIL}]MISMATCH[/{STYLE_FAIL}]"
+        return (
+            f"[{STYLE_OK}]OK[/{STYLE_OK}]"
+            if match
+            else f"[{STYLE_FAIL}]MISMATCH[/{STYLE_FAIL}]"
+        )
 
     # Python version
     py_bundle, py_current, py_match = comparison["python"]
