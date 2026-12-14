@@ -1,0 +1,53 @@
+name: Set up MARGoS CI
+description: >
+  The Python of .python-version with the pinned packages of requirements-ci.txt,
+  and optionally the pinned ARGoS of tools/install-argos.sh (cached) with the
+  C++ toolchain and ZeroMQ.
+inputs:
+  argos:
+    description: Also install ARGoS and the C++ toolchain
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version-file: .python-version
+        cache: pip
+        cache-dependency-path: requirements-ci.txt
+
+    - name: Install Python dependencies
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-ci.txt
+        pip install --no-deps -e .
+
+    - name: Install C++ toolchain and ZeroMQ
+      if: inputs.argos == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends cmake g++ libzmq3-dev cppzmq-dev
+
+    - name: Restore ARGoS
+      if: inputs.argos == 'true'
+      id: argos
+      uses: actions/cache@v6
+      with:
+        path: ~/argos3
+        key: argos3-ubuntu-24.04-${{ hashFiles('tools/install-argos.sh') }}
+
+    - name: Build ARGoS
+      if: inputs.argos == 'true' && steps.argos.outputs.cache-hit != 'true'
+      shell: bash
+      run: tools/install-argos.sh ~/argos3
+
+    - name: Put ARGoS on the path
+      if: inputs.argos == 'true'
+      shell: bash
+      run: |
+        echo "$HOME/argos3/bin" >> "$GITHUB_PATH"
+        echo "CMAKE_PREFIX_PATH=$HOME/argos3" >> "$GITHUB_ENV"
+        echo "LD_LIBRARY_PATH=$HOME/argos3/lib/argos3" >> "$GITHUB_ENV"

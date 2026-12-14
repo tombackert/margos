@@ -4,6 +4,7 @@
 #
 #   tools/ci.sh              all jobs on a clean checkout of HEAD, as GitHub does
 #   tools/ci.sh lint|test|build|integration    only these jobs
+#   tools/ci.sh slow         the nightly end-to-end runs (several minutes)
 #   tools/ci.sh --dirty ...  on the working tree instead (uncommitted and ignored files count)
 #   tools/ci.sh lock         re-pin requirements-ci.txt after changing dependencies in pyproject.toml
 #
@@ -82,6 +83,13 @@ job_integration() {
     MARGOS_REQUIRE_ARGOS=1 pytest -m "argos and not slow" -rfE --durations=10
 }
 
+job_slow() {
+    # Nightly on GitHub; not part of the default jobs (several minutes)
+    require_argos
+    build_plugins >/dev/null
+    MARGOS_REQUIRE_ARGOS=1 pytest -m slow -rfE --durations=10
+}
+
 base_python() {
     # pyenv picks .python-version's interpreter; else a python3.12 on PATH
     local py
@@ -128,9 +136,9 @@ jobs=()
 for arg in "$@"; do
     case "$arg" in
         --dirty) dirty=1 ;;
-        lint | test | build | integration) jobs+=("$arg") ;;
+        lint | test | build | integration | slow) jobs+=("$arg") ;;
         lock) lock; exit 0 ;;
-        *) sed -n '2,14p' "$0" >&2; exit 2 ;;
+        *) sed -n '2,15p' "$0" >&2; exit 2 ;;
     esac
 done
 [[ ${#jobs[@]} -gt 0 ]] || jobs=(lint test build integration)
