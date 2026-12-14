@@ -119,7 +119,7 @@ class TestAggregationScenarioE2E:
         # Check success
         assert result.exit_code == 0, f"CLI failed: {result.stdout}"
         assert "Running experiment" in result.stdout
-        assert "Output:" in result.stdout
+        assert "Training Complete" in result.stdout
 
         # Verify output created
         output_dirs = list(results_dir.glob("aggregation_smoke_*"))
