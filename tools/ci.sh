@@ -55,10 +55,24 @@ build_plugins() {
     cmake --build argos_plugins/build --parallel
 }
 
+run_clang_tidy() {
+    # compile_commands.json omits include dirs the compiler searches anyway
+    # (/usr/local/include): name ARGoS's for clang-tidy, whose compiler differs
+    local include args=()
+    include=$(grep '^ARGOS_INCLUDE_DIRS' argos_plugins/build/CMakeCache.txt | cut -d= -f2 | cut -d';' -f1)
+    args+=("--extra-arg=-isystem$include")
+    if [[ "$(uname)" == Darwin ]]; then
+        # Upstream clang on macOS: Apple's SDK, and ARGoS's Apple branch of its headers
+        args+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)" "--extra-arg=-D__apple_build_version__=1")
+    fi
+    find "${PLUGIN_DIRS[@]}" -name '*.cpp' | xargs clang-tidy -p argos_plugins/build --quiet "${args[@]}"
+}
+
 job_build() {
     require_argos
     find "${PLUGIN_DIRS[@]}" -name '*.cpp' -o -name '*.h' | xargs clang-format --dry-run --Werror
     build_plugins
+    run_clang_tidy
 }
 
 job_integration() {

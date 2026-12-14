@@ -5,6 +5,8 @@
 #include <argos3/core/simulator/loop_functions.h>
 #include <argos3/plugins/robots/foot-bot/simulator/footbot_entity.h>
 
+#include <cstdint>
+
 // ZeroMQ headers
 #include <zmq.hpp>
 
@@ -17,7 +19,12 @@ using json = nlohmann::json;
 
 class CZooLoopFunctions : public CLoopFunctions {
 public:
-    enum class ELogLevel { DEBUG = 0, INFO = 1, WARN = 2, ERROR = 3 };
+    enum class ELogLevel : std::uint8_t {
+        DEBUG = 0,
+        INFO = 1,
+        WARN = 2,
+        ERROR = 3
+    };
     /**
      * Constructor
      * Initializes ZeroMQ context and socket.
@@ -26,9 +33,9 @@ public:
 
     /**
      * Destructor
-     * Cleans up ZeroMQ context and socket.
+     * ZeroMQ context and socket are released in Destroy().
      */
-    virtual ~CZooLoopFunctions();
+    ~CZooLoopFunctions() override = default;
 
     /**
      * Initializes the loop functions.
@@ -36,35 +43,35 @@ public:
      * It sets up the ZeroMQ context and socket, and initializes the
      * controllers.
      */
-    virtual void Init(TConfigurationNode& t_node);
+    void Init(TConfigurationNode& t_node) override;
 
     /**
      * Main control loop of the simulation.
      * This method is called once per simulation step.
      * It collects observations, receives requests, and sends responses.
      */
-    virtual void PreStep();
+    void PreStep() override;
 
     /**
      * Post-step method.
      * This method is called after the main control loop.
      * It can be used for any cleanup or finalization tasks.
      */
-    virtual void PostStep();
+    void PostStep() override;
 
     /**
      * Resets the loop functions.
      * This method is called when the reset button is pressed in the GUI.
      * It resets the ZeroMQ context and socket, and clears the controllers.
      */
-    virtual void Reset();
+    void Reset() override;
 
     /**
      * Destroys the loop functions.
      * This method is called when the simulation ends.
      * It cleans up the ZeroMQ context and socket, and destroys the controllers.
      */
-    virtual void Destroy();
+    void Destroy() override;
 
 private:
     /* Randomize starting positions/orientations with min separation */
@@ -74,6 +81,8 @@ private:
                                           // within same Init/Reset frame
     /* Logging helpers */
     void LoopLog(ELogLevel lvl, const std::string& msg) const;
+    /* Port from an environment variable; the default port if not valid */
+    int ParsePort(const char* var, const char* value) const;
     bool Enabled(ELogLevel lvl) const {
         return static_cast<int>(lvl) >= static_cast<int>(m_eLogLevel);
     }
