@@ -13,7 +13,13 @@ endif()
 
 option(MARGOS_WERROR "Treat compiler warnings as errors (CI turns this on)" OFF)
 
-# Find ARGoS
+# Find ARGoS. Its ARGoSConfig.cmake looks for its CMake modules only under /usr,
+# /usr/local and /opt: point it at them for an ARGoS under CMAKE_PREFIX_PATH
+file(TO_CMAKE_PATH "$ENV{CMAKE_PREFIX_PATH}" _env_prefix_path)
+find_path(ARGOS_CMAKE_DIR FindARGoSQTOpenGL.cmake
+  PATHS ${CMAKE_PREFIX_PATH} ${_env_prefix_path}
+  PATH_SUFFIXES share/argos3/cmake
+  NO_DEFAULT_PATH)
 find_package(ARGoS REQUIRED)
 
 # Find ZeroMQ
