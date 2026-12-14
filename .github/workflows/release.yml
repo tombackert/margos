@@ -1,0 +1,58 @@
+name: Release
+
+# Pushing a vX.Y.Z tag (see docs/releasing.md) checks the release, builds the
+# Python package and publishes a GitHub Release whose notes come from
+# docs/release-notes/vX.Y.Z.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Check release
+        run: python tools/release.py --check "$GITHUB_REF_NAME"
+
+      - name: Build package
+        run: python -m build --outdir dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          # The version's own notes come first, then install help that is the same for every version
+          { cat "docs/release-notes/$tag.md"; echo; } > notes.md
+          cat >> notes.md <<NOTES
+          ## Install
+
+          \`\`\`bash
+          git clone --branch $tag https://github.com/$GITHUB_REPOSITORY.git && cd margos
+          pip install -e ".[ml]"
+          tools/install-argos.sh   # ARGoS, then build the plugins as in the docs
+          \`\`\`
+
+          The wheel and source archive below are attached for pinning this exact version.
+          [Documentation](https://tombackert.github.io/margos/) · [Changelog](https://tombackert.github.io/margos/changelog/#$tag)
+          NOTES
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "MARGoS $tag" --notes-file notes.md
+            gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --title "MARGoS $tag" --notes-file notes.md
+          fi
