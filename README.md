@@ -9,6 +9,7 @@
 
 <p>
   <a href="https://github.com/tombackert/margos/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tombackert/margos/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/tombackert/margos/actions/workflows/nightly.yml"><img alt="Nightly" src="https://github.com/tombackert/margos/actions/workflows/nightly.yml/badge.svg"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="RL" src="https://img.shields.io/badge/RL-Ray%20RLlib%20%C2%B7%20PyTorch-EE4C2C">
   <img alt="Simulator" src="https://img.shields.io/badge/simulator-ARGoS%203-4f46e5">
@@ -19,7 +20,9 @@
 </p>
 
 <p>
-  <a href="https://htmlpreview.github.io/?https://github.com/tombackert/margos/blob/main/docs/index.html"><b>📖 Read the Documentation</b></a>
+  <a href="https://tombackert.github.io/margos/"><b>📖 Read the Documentation</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://tombackert.github.io/margos/changelog/">Changelog</a>
   &nbsp;·&nbsp;
   <a href="#quickstart">Quickstart</a>
   &nbsp;·&nbsp;
@@ -63,12 +66,11 @@ hardware (macOS, CPU-only); cross-hardware and cross-lab reproduction remain ope
 
 ## Documentation
 
-📖 **The complete software documentation lives in [`docs/index.html`](docs/index.html)**: a single-page
-site with a sidebar table of contents covering every component: architecture, the CLI, configuration,
-reproducibility, the ArgosToZoo bridge, training scripts, logging, analysis, and export/import.
+📖 **The complete software documentation lives at [tombackert.github.io/margos](https://tombackert.github.io/margos/)**, built from
+[`docs/index.html`](docs/index.html): architecture, the CLI, configuration, reproducibility, the ArgosToZoo
+bridge, training scripts, logging, analysis, export/import, testing and CI.
 
-> Open it locally in a browser, or view it online via
-> **[htmlpreview](https://htmlpreview.github.io/?https://github.com/tombackert/margos/blob/main/docs/index.html)**.
+What changed in each version: [changelog](https://tombackert.github.io/margos/changelog/) · [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Installation
 
@@ -88,7 +90,7 @@ cd argos_plugins && mkdir -p build && cd build
 cmake .. && make -j4
 ```
 
-See the [Installation & Setup](https://htmlpreview.github.io/?https://github.com/tombackert/margos/blob/main/docs/index.html#install) docs for prerequisites and platform notes.
+See the [Installation & Setup](https://tombackert.github.io/margos/#install) docs for prerequisites and platform notes.
 
 ## Quickstart
 
@@ -135,7 +137,7 @@ Command-Line Interface · Typer (margos / m)
 
 A thin CLI drives four core subsystems over a single artifact store; the orchestrator invokes the
 simulation stack. Full diagrams and rationale are in the
-[Architecture](https://htmlpreview.github.io/?https://github.com/tombackert/margos/blob/main/docs/index.html#architecture) docs.
+[Architecture](https://tombackert.github.io/margos/#architecture) docs.
 
 ## Repository layout
 
@@ -147,7 +149,8 @@ experiments/    configs/ · scenarios/ · training/ · imported/
 results/        timestamped run outputs
 bundles/        exported .zip bundles
 tests/          pytest suite (slow e2e tests opt-in)
-docs/           documentation (open docs/index.html)
+tools/          ci.sh, install-argos.sh, release and changelog tooling
+docs/           documentation (docs/index.html), release notes
 ```
 
 ## Development
@@ -159,7 +162,8 @@ tools/ci.sh         # lint, test, build (C++), integration (ARGoS), exactly as C
 tools/ci.sh slow    # nightly end-to-end and reproducibility runs
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow and
+[docs/releasing.md](docs/releasing.md) for releases.
 
 ## Citation
 

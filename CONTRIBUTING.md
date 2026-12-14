@@ -51,11 +51,16 @@ After changing dependencies in `pyproject.toml`, re-pin the CI environment with 
 2. Keep each PR to one change; small PRs get reviewed and merged faster.
 3. Commit subjects follow `<tag>: <short imperative summary>`, lowercase, e.g. `fix: keep seed when importing a bundle`.
    Tags: `add`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `style`, `remove`.
-4. Add a line under `## [Unreleased]` in `CHANGELOG.md` for anything users notice.
+4. Add a line under `## [Unreleased]` in `CHANGELOG.md` for anything users notice, written for them:
+   `- **Short lead-in:** what changed and why it matters.` Internal changes (refactoring, CI, tests) need none.
 5. Open the PR against `main` and fill in the template.
 
 `main` is protected: every change lands through a pull request that is up to date with `main`, has green `lint` and `test` checks, and is merged with a merge commit.
 On a first-time contributor's PR, CI starts once a maintainer approves the run.
+
+## Releases
+
+Maintainers cut releases as described in [docs/releasing.md](docs/releasing.md): release notes in `docs/release-notes/`, a version bump with `tools/release.py`, and a `vX.Y.Z` tag that publishes the GitHub Release. Every release appears on the [changelog website](https://tombackert.github.io/margos/changelog/).
 
 ## License
 

@@ -41,13 +41,16 @@ class TestCreateManifest:
         assert "exported_at" in manifest
         assert "T" in manifest["exported_at"]  # ISO format
 
-    def test_includes_margos_version(self, tmp_path: Path) -> None:
-        """Manifest includes Margos version."""
+    def test_includes_margos_version(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Manifest records the installed Margos version, not a fixed one."""
         exp_dir = create_minimal_experiment(tmp_path / "exp")
+        monkeypatch.setattr("margos.export.bundle.__version__", "9.8.7")
 
         manifest = create_manifest(exp_dir)
 
-        assert "margos_version" in manifest
+        assert manifest["margos_version"] == "9.8.7"
 
 
 class TestExportBundle:
