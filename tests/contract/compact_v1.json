@@ -1,0 +1,106 @@
+{
+  "_comment": "Wire format between margos.argos_zoo (Python, ZMQ REQ) and argos_plugins/loop_functions (C++, ZMQ REP). Both sides are tested against this file: tests/test_bridge_contract.py. Changing it is a protocol change.",
+  "schema": "compact_v1",
+  "proximity_readings": 24,
+  "actions": [
+    "stop",
+    "forward_speed",
+    "backward_speed",
+    "left_speed",
+    "right_speed"
+  ],
+  "requests": {
+    "reset": {
+      "command": "reset",
+      "payload": {}
+    },
+    "step": {
+      "command": "step",
+      "payload": {
+        "actions": {
+          "robot_0": "forward_speed",
+          "robot_1": "stop"
+        }
+      }
+    },
+    "close": {
+      "command": "close",
+      "payload": {}
+    }
+  },
+  "reply": {
+    "observations": {
+      "schema": "compact_v1",
+      "agents": [
+        "robot_0",
+        "robot_1"
+      ],
+      "proximity": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.25,
+          0.75,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "position": [
+        [
+          0.5,
+          -0.25,
+          0.0
+        ],
+        [
+          -1.0,
+          0.75,
+          0.0
+        ]
+      ]
+    }
+  }
+}
