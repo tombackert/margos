@@ -18,16 +18,31 @@ pip install -e ".[dev,ml]"
 pre-commit install          # ruff lint + format on every commit
 ```
 
-Tests that need the ARGoS simulator skip themselves when `argos3` is not installed.
-Slow end-to-end runs are opt-in: `pytest -m slow`.
+For the C++ plugins and everything that talks to the simulator, install the ARGoS version CI uses
+(needs cmake, a C++17 compiler and cppzmq):
+
+```bash
+tools/install-argos.sh      # into /usr/local; pass a prefix to install elsewhere
+```
+
+Tests that need ARGoS (marked `argos`) skip themselves without it, so Python-only changes work without ARGoS.
 
 ## Before you open a pull request
 
 ```bash
-tools/ci.sh                 # lint (ruff, mypy) + test (pytest), exactly as CI runs them
+tools/ci.sh                 # every CI job, exactly as GitHub runs them
 ```
 
-Green locally means green on GitHub. `tools/ci.sh lint` or `tools/ci.sh test` runs one job; `--dirty` checks uncommitted changes too.
+| Job | Checks |
+|---|---|
+| `lint` | ruff check, ruff format, mypy |
+| `test` | pytest, including the bridge contract (`tests/contract/`) against a fake simulator |
+| `build` | the C++ plugins with `-Wall -Wextra -Werror`, clang-format, clang-tidy |
+| `integration` | the Python ↔ C++ bridge and `run` → `export` → `import` against a real ARGoS |
+| `slow` | nightly only: full training runs and same-seed reproducibility via `margos compare` |
+
+Green locally means green on GitHub. `tools/ci.sh lint test` runs only those jobs (enough without ARGoS); `--dirty` checks uncommitted changes too.
+Changing the wire format between Python and C++ means changing `tests/contract/compact_v1.json` and both sides together.
 After changing dependencies in `pyproject.toml`, re-pin the CI environment with `tools/ci.sh lock` and commit `requirements-ci.txt`.
 
 ## Pull requests

@@ -22,11 +22,11 @@ margos --help       # also: m (short alias)
 
 ## Checks
 
-- `tools/ci.sh` runs `lint` (ruff check, ruff format, mypy) and `test` (pytest) as CI does. Run it before every push.
-- It checks committed `HEAD` only; `--dirty` checks the working tree. `tools/ci.sh lint` or `test` runs one job.
+- `tools/ci.sh` runs `lint` (ruff, mypy), `test` (pytest), `build` (C++ plugins with -Werror, clang-format, clang-tidy) and `integration` (bridge against real ARGoS) as CI does. Run it before every push.
+- It checks committed `HEAD` only; `--dirty` checks the working tree. `tools/ci.sh lint test` runs only those jobs; `build` and `integration` need ARGoS from `tools/install-argos.sh`.
 - It needs the exact Python in `.python-version`: `pyenv install "$(cat .python-version)"` if missing.
 - After changing dependencies in `pyproject.toml`, run `tools/ci.sh lock` and commit `requirements-ci.txt`.
-- ARGoS tests skip without `argos3`; slow end-to-end runs are opt-in with `pytest -m slow`.
+- Tests marked `argos` skip without ARGoS (CI's integration job fails instead); `tools/ci.sh slow` runs the nightly end-to-end runs.
 
 ## Git and PRs
 
@@ -49,6 +49,8 @@ margos --help       # also: m (short alias)
 - **A run** writes `results/<name>_<YYYYMMDD-HHMMSS>/` with the frozen `config.yaml`, `config_hash.txt`, `config_integrity.yaml`, `env_fingerprint.yaml`, `logs/metrics.jsonl`, `checkpoints/` and `tensorboard/`.
 - **Compatibility:** configs, run directories and bundles made by earlier versions must still load, compare and import. A format change needs a migration path and a CHANGELOG entry.
 - Seeds go through `margos/utils/seeds.py`; anything that adds randomness must be seeded from the experiment seed.
+- **Bridge:** Python and the C++ loop functions speak `compact_v1` over ZeroMQ, pinned by `tests/contract/compact_v1.json`. Change the contract and both sides in one PR.
+- **C++** follows `argos_plugins/.clang-format` and `.clang-tidy`; `argos_plugins/common/json.hpp` is vendored and never edited.
 
 ## Working style
 
