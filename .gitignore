@@ -16,3 +16,4 @@ experiments/imported/*
 argos_plugins/build/*
 .DS_Store
 .venv-ci/
+out/
