@@ -5,57 +5,20 @@ These tests require:
 2. Margos plugins built in argos_plugins/build/
 
 Run with: pytest tests/test_argos_integration.py -v
-Skip with: pytest tests/test_argos_integration.py -v -m "not argos"
+Skipped automatically when ARGoS or the plugins are missing (see tests/conftest.py).
 """
 
-import subprocess
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-
-def argos_available() -> bool:
-    """Check if ARGoS is available."""
-    try:
-        result = subprocess.run(
-            ["argos3", "--version"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        return result.returncode == 0
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
-
-
-def margos_plugins_available() -> bool:
-    """Check if Margos plugins are built."""
-    repo_root = Path(__file__).parent.parent
-    controller = (
-        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    )
-    loop_fn = (
-        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
-    )
-    return controller.exists() and loop_fn.exists()
-
-
-def get_plugin_paths() -> tuple[Path, Path]:
-    """Get absolute paths to built plugin libraries."""
-    repo_root = Path(__file__).parent.parent
-    controller = (
-        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    )
-    loop_fn = (
-        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
-    )
-    return controller.resolve(), loop_fn.resolve()
+from margos.utils.plugins import plugin_paths
 
 
 def prepare_scenario_file(template_path: Path, output_path: Path) -> None:
     """Prepare a scenario file by substituting library paths."""
-    controller_lib, loop_lib = get_plugin_paths()
+    controller_lib, loop_lib = (path.resolve() for path in plugin_paths())
 
     content = template_path.read_text()
     content = content.replace("MARGOS_CONTROLLER_LIB", str(controller_lib))
@@ -64,14 +27,7 @@ def prepare_scenario_file(template_path: Path, output_path: Path) -> None:
     output_path.write_text(content)
 
 
-# Skip marker for tests requiring ARGoS
-requires_argos = pytest.mark.skipif(
-    not (argos_available() and margos_plugins_available()),
-    reason="ARGoS or Margos plugins not available",
-)
-
-
-@requires_argos
+@pytest.mark.argos
 class TestArgosEnvIntegration:
     """Integration tests with actual ARGoS simulator."""
 

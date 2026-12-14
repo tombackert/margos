@@ -47,6 +47,7 @@ include = ["margos*"]
 addopts = "-m 'not slow'"
 markers = [
     "slow: marks tests as slow (skipped by default; run with -m slow or pytest tests/test_e2e_aggregation.py)",
+    "argos: needs argos3 and the built plugins (skipped without them; MARGOS_REQUIRE_ARGOS=1 makes that a failure)",
 ]
 
 [tool.ruff]

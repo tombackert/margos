@@ -11,12 +11,11 @@ Requirements:
 - Margos plugins built in argos_plugins/build/
 
 Run with: pytest tests/test_e2e_aggregation.py -v
-Skip with: pytest -m "not argos"
+Skipped automatically when ARGoS or the plugins are missing (see tests/conftest.py).
 """
 
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -25,43 +24,10 @@ from typer.testing import CliRunner
 
 from margos.cli import app
 
-
-def argos_available() -> bool:
-    """Check if ARGoS is available."""
-    try:
-        result = subprocess.run(
-            ["argos3", "--version"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        return result.returncode == 0
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
-
-
-def margos_plugins_available() -> bool:
-    """Check if Margos plugins are built."""
-    repo_root = Path(__file__).parent.parent
-    controller = (
-        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    )
-    loop_fn = (
-        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
-    )
-    return controller.exists() and loop_fn.exists()
-
-
-# Skip marker for tests requiring ARGoS
-requires_argos = pytest.mark.skipif(
-    not (argos_available() and margos_plugins_available()),
-    reason="ARGoS or Margos plugins not available",
-)
-
 runner = CliRunner()
 
 
-@requires_argos
+@pytest.mark.argos
 @pytest.mark.slow
 class TestAggregationScenarioE2E:
     """E2E tests for aggregation scenario (Issue #15 acceptance criteria)."""
@@ -265,7 +231,7 @@ class TestAggregationScenarioE2E:
         assert hash1 == hash2, "Config hash should be deterministic"
 
 
-@requires_argos
+@pytest.mark.argos
 @pytest.mark.slow
 class TestAggregationRewardFunction:
     """Tests for aggregation reward function."""
