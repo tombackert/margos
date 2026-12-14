@@ -300,7 +300,8 @@
       <div class="nav-group">
         <h4>Reference</h4>
         <a class="nav-link" data-target="project-layout">Project Layout</a>
-        <a class="nav-link" data-target="testing">Testing</a>
+        <a class="nav-link" data-target="testing">Testing &amp; CI</a>
+        <a class="nav-link" href="changelog/">Changelog ↗</a>
         <a class="nav-link" href="https://github.com/tombackert/margos">GitHub Repository ↗</a>
         <a class="nav-link" id="themeToggle">Toggle theme ◐</a>
       </div>
@@ -387,9 +388,9 @@ pip install -e .
 # add the ML / simulation stack (RLlib, PyTorch, PettingZoo, ZeroMQ, …)
 pip install -e ".[ml]"
 
-# add developer tooling (pytest, ruff, mypy, pre-commit, type stubs)
+# add developer tooling (pytest, ruff, mypy, pre-commit, clang-format, clang-tidy)
 pip install -e ".[dev]"</code></pre>
-        <p>This registers two console scripts: <code>margos</code> and its short alias <code>p</code>.
+        <p>This registers two console scripts: <code>margos</code> and its short alias <code>m</code>.
         Requires Python <code>&gt;= 3.10</code>.</p>
 
         <h3>Dependency groups</h3>
@@ -398,21 +399,25 @@ pip install -e ".[dev]"</code></pre>
           <tbody>
             <tr><td><code>core</code></td><td>typer, pyyaml, pydantic, matplotlib, rich</td></tr>
             <tr><td><code>ml</code></td><td>torch, tensorboard, numpy, ray[rllib], pyzmq, pettingzoo, gymnasium</td></tr>
-            <tr><td><code>dev</code></td><td>pytest, ruff, types-PyYAML</td></tr>
+            <tr><td><code>dev</code></td><td>pytest, ruff, mypy, pre-commit, build, clang-format, clang-tidy, types-PyYAML</td></tr>
           </tbody>
         </table>
 
         <h2>2 · Build the ARGoS plugins</h2>
         <p>Running actual training requires ARGoS 3 and two compiled C++ plugins (a robot controller and
-        a loop-functions module). Prerequisites: <strong>ARGoS 3</strong> on the <code>argos3</code>
-        path, <strong>CMake ≥ 3.8</strong>, and the <strong>cppzmq</strong> library.</p>
-        <pre><code>argos3 --version            # verify ARGoS is installed
+        a loop-functions module). Prerequisites: <strong>CMake ≥ 3.18</strong>, a <strong>C++17
+        compiler</strong> and the <strong>cppzmq</strong> library (<code>brew install cppzmq</code> or
+        <code>apt install cppzmq-dev</code>). <code>tools/install-argos.sh</code> builds the ARGoS
+        version MARGoS is tested against, on macOS and Linux:</p>
+        <pre><code>tools/install-argos.sh        # into /usr/local; pass a prefix to install elsewhere
+argos3 --version              # verify ARGoS is installed
 
 cd argos_plugins
 mkdir -p build &amp;&amp; cd build
 cmake ..
 make -j4</code></pre>
-        <p>This produces the two shared libraries MARGoS loads at runtime:</p>
+        <p>This produces the two shared libraries MARGoS loads at runtime (<code>.dylib</code> on macOS,
+        <code>.so</code> on Linux; MARGoS picks the right one):</p>
         <pre><code>argos_plugins/build/controllers/libmy_ipc_controller.dylib
 argos_plugins/build/loop_functions/libzoo_loop_functions.dylib</code></pre>
 
@@ -427,13 +432,7 @@ argos_plugins/build/loop_functions/libzoo_loop_functions.dylib</code></pre>
         <h2>3 · Verify the installation</h2>
         <pre><code>margos --help                 # CLI help
 margos show                   # list configs / results / bundles
-pytest                        # fast unit tests (slow e2e excluded by default)</code></pre>
-
-        <div class="callout note">
-          <span class="label">Platform note</span>
-          <p>The build paths and fingerprint use the macOS <code>.dylib</code> extension. On Linux the
-          compiled artifacts are <code>.so</code>; adjust plugin paths accordingly for your platform.</p>
-        </div>
+pytest -m argos               # the tests that drive a real ARGoS</code></pre>
       </section>
 
       <!-- ============================ QUICKSTART ============================ -->
@@ -1094,6 +1093,14 @@ generate_report(run_dir, reference_dir="results/&lt;reference&gt;")</code></pre>
         (an OS-assigned free port) and passed to the simulator via environment variables and/or injected
         into a temporary scenario file, so multiple environments can run concurrently.</p>
 
+        <div class="callout note">
+          <span class="label">A pinned contract</span>
+          <p><code>tests/contract/compact_v1.json</code> holds golden requests, a golden reply and the action
+          names of <code>compact_v1</code>. The Python side is tested against it with a fake simulator in every
+          CI run, the C++ side against a real ARGoS. A change to the protocol changes this file and both sides
+          in one pull request.</p>
+        </div>
+
         <h2>The C++ plugins</h2>
         <table>
           <thead><tr><th>Plugin</th><th>Role</th></tr></thead>
@@ -1232,8 +1239,10 @@ obs, infos = env.reset(seed=42)</code></pre>
 │   └── imported/            # bundles unpacked by `margos import`
 ├── results/                 # run outputs (timestamped directories)
 ├── bundles/                 # exported .zip bundles
-├── tests/                   # pytest suite
-└── docs/                    # this documentation</code></pre>
+├── tests/                   # pytest suite; contract/ pins the Python ↔ C++ protocol
+├── tools/                   # ci.sh, install-argos.sh, release.py, changelog_page.py
+├── .github/                 # CI, nightly, release and site workflows
+└── docs/                    # this documentation, release-notes/, releasing.md</code></pre>
 
         <h2>Where the CLI looks by default</h2>
         <table>
@@ -1254,40 +1263,62 @@ obs, infos = env.reset(seed=42)</code></pre>
       <!-- ============================ TESTING ============================ -->
       <section class="page" id="testing">
         <p class="eyebrow">Reference</p>
-        <h1>Testing</h1>
-        <p class="lead">The suite uses <code>pytest</code>. Fast unit tests run by default; slow
-        end-to-end tests that require ARGoS and RLlib are opt-in.</p>
-
-        <h2>Running tests</h2>
-        <pre><code>pytest                    # fast tests (slow marker excluded via pyproject)
-pytest -m slow            # only the slow end-to-end tests
-pytest tests/test_config.py -v</code></pre>
-        <p>The <code>slow</code> marker is configured in <code>pyproject.toml</code>; by default
-        <code>-m 'not slow'</code> is applied, so a plain <code>pytest</code> skips the heavy
-        simulation/training tests.</p>
-
+        <h1>Testing &amp; CI</h1>
+        <p class="lead">Every pull request is checked by four CI jobs, and the slow end-to-end runs are
+        checked every night. <code>tools/ci.sh</code> runs the same jobs locally, on a clean checkout of
+        the last commit, so green locally means green on GitHub.</p>
+        <h2>The CI jobs</h2>
+        <table>
+          <thead><tr><th>Job</th><th>Checks</th><th>Runs</th></tr></thead>
+          <tbody>
+            <tr><td><code>lint</code></td><td>ruff check, ruff format, mypy</td><td>each PR</td></tr>
+            <tr><td><code>test</code></td><td>pytest, including the bridge contract against a fake simulator</td><td>each PR</td></tr>
+            <tr><td><code>build</code></td><td>the C++ plugins with <code>-Wall -Wextra -Werror</code>, clang-format, clang-tidy</td><td>each PR</td></tr>
+            <tr><td><code>integration</code></td><td>the bridge and <code>run</code> → <code>export</code> → <code>import</code> against a real ARGoS</td><td>each PR</td></tr>
+            <tr><td><code>slow</code></td><td>full training runs; two same-seed runs must pass <code>margos compare</code> as strictly reproducible</td><td>nightly</td></tr>
+          </tbody>
+        </table>
+        <pre><code>tools/ci.sh                  # lint, test, build, integration on a clean checkout of HEAD
+tools/ci.sh lint test        # only these jobs (no ARGoS needed)
+tools/ci.sh --dirty test     # on the working tree instead
+tools/ci.sh slow             # the nightly end-to-end runs (several minutes)</code></pre>
+        <p><code>tools/ci.sh</code> uses the exact Python of <code>.python-version</code> and the pinned
+        packages of <code>requirements-ci.txt</code>; CI builds ARGoS from the pinned commit in
+        <code>tools/install-argos.sh</code>.</p>
+        <h2>Test markers</h2>
+        <table>
+          <thead><tr><th>Marker</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>argos</code></td><td>needs <code>argos3</code> and the built plugins; skipped without them, a failure with <code>MARGOS_REQUIRE_ARGOS=1</code> (as in CI)</td></tr>
+            <tr><td><code>slow</code></td><td>excluded by default; <code>pytest -m slow</code> runs them</td></tr>
+          </tbody>
+        </table>
         <h2>Coverage map</h2>
         <table>
           <thead><tr><th>Area</th><th>Tests</th></tr></thead>
           <tbody>
             <tr><td>Config</td><td><code>test_config.py</code></td></tr>
             <tr><td>Orchestrator</td><td><code>test_orchestrator.py</code>, <code>test_training_seed_propagation.py</code></td></tr>
-            <tr><td>Seeds &amp; fingerprint</td><td><code>test_seeds.py</code>, <code>test_fingerprint.py</code></td></tr>
+            <tr><td>Seeds &amp; fingerprint</td><td><code>test_seeds.py</code>, <code>test_fingerprint.py</code>, <code>test_plugins.py</code></td></tr>
             <tr><td>Logging</td><td><code>test_logging.py</code></td></tr>
             <tr><td>Analysis</td><td><code>test_analysis_report.py</code>, <code>test_analysis_compare.py</code></td></tr>
             <tr><td>Export / import</td><td><code>test_export_bundle.py</code>, <code>test_export_importer.py</code></td></tr>
-            <tr><td>ArgosToZoo</td><td><code>test_argos_zoo.py</code>, <code>test_argos_integration.py</code></td></tr>
-            <tr><td>CLI &amp; e2e</td><td><code>test_cli_e2e.py</code>, <code>test_e2e_aggregation.py</code></td></tr>
+            <tr><td>ArgosToZoo &amp; bridge</td><td><code>test_argos_zoo.py</code>, <code>test_bridge_contract.py</code>, <code>test_argos_integration.py</code></td></tr>
+            <tr><td>CLI &amp; e2e</td><td><code>test_cli_e2e.py</code>, <code>test_smoke_pipeline.py</code>, <code>test_e2e_aggregation.py</code></td></tr>
+            <tr><td>Releases</td><td><code>test_release_tool.py</code>, <code>test_changelog_page.py</code></td></tr>
             <tr><td>Batch runner</td><td><code>test_run_srq3_batch.py</code></td></tr>
           </tbody>
         </table>
-
-        <h2>Linting and CI</h2>
-        <pre><code>tools/ci.sh               # lint, test, build (C++ plugins), integration (ARGoS), as CI runs them</code></pre>
-        <p>See <code>CONTRIBUTING.md</code> for the branch and pull request workflow.</p>
+        <h2>Contributing and releases</h2>
+        <p>Changes land through pull requests on a protected <code>main</code>; see
+        <a href="https://github.com/tombackert/margos/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.
+        Each user-facing change adds a line to <code>CHANGELOG.md</code>; releases follow
+        <a href="https://github.com/tombackert/margos/blob/main/docs/releasing.md">docs/releasing.md</a>
+        and appear in the <a href="changelog/">changelog</a>.</p>
         <div class="footer-note">
           MARGoS v0.1.0 · Research infrastructure for reproducible MARL experiments.
-          This documentation covers the software only; research design is described in the thesis.
+          This documentation covers the software only; research design is described in the
+          <a href="https://doi.org/10.1007/978-3-032-40421-3_24">paper</a>.
         </div>
       </section>
 
