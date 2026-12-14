@@ -1,0 +1,26 @@
+# Auto-fix mechanical lint and format issues on commit so they never reach CI.
+# Mirrors the ruff steps of tools/ci.sh (configured in pyproject.toml); the rev
+# must match the ruff pin in requirements-ci.txt, which tools/ci.sh lint checks.
+# Mypy is left to CI since it is not auto-fixable and needs the full dependency set.
+#
+# Setup:  pre-commit install
+# Manual: pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  # Opt-in: `pre-commit install --hook-type pre-push` runs the full CI
+  # (tools/ci.sh, the same jobs as GitHub) before every push.
+  - repo: local
+    hooks:
+      - id: ci
+        name: ci (tools/ci.sh)
+        entry: tools/ci.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
