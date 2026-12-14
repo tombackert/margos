@@ -5,7 +5,7 @@ Margos calls: main(config, callbacks, output_dir, progress=None)
 
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from margos.utils.ray_logging import init_ray, setup_ray_environment
 
@@ -17,7 +17,7 @@ def main(
     config: dict[str, Any],
     callbacks: list,
     output_dir: str,
-    progress: Optional[Any] = None,
+    progress: Any | None = None,
 ) -> None:
     """Training entry point called by Margos orchestrator."""
     os.environ.setdefault("RAY_DISABLE_MEMORY_MONITOR", "1")

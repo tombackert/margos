@@ -2,11 +2,11 @@
 
 from pathlib import Path
 
-from margos.config import read_config_hash
-from margos.analysis.report import calculate_auc, read_metrics
-from margos.utils.errors import MargosError
-from margos.utils.errors import ValidationError
 import yaml
+
+from margos.analysis.report import calculate_auc, read_metrics
+from margos.config import read_config_hash
+from margos.utils.errors import MargosError, ValidationError
 
 
 class ComparisonError(MargosError):

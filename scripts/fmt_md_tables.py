@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-import sys, re
+import re
+import sys
 
 
 def format_table(lines):
-    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in lines]
     n = max(len(r) for r in rows)
     for r in rows:
         while len(r) < n:
@@ -30,7 +31,7 @@ def main():
             while i < len(lines) and lines[i].strip().startswith("|"):
                 block.append(lines[i].rstrip("\n"))
                 i += 1
-            out.extend(l + "\n" for l in format_table(block))
+            out.extend(line + "\n" for line in format_table(block))
         else:
             out.append(lines[i])
             i += 1

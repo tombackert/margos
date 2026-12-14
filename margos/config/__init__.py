@@ -9,8 +9,8 @@ from .loader import (
 )
 from .schema import (
     ExperimentConfig,
-    OutputConfig,
     MargosConfig,
+    OutputConfig,
     ScenarioConfig,
     TrainingConfig,
 )

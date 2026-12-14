@@ -1,18 +1,21 @@
 import functools
+import os
+import shutil
+import socket
 import subprocess
+import tempfile
 import threading
 import time
-import numpy as np
-import tempfile
-import os
-import socket
-import shutil
 import xml.etree.ElementTree as ET
-from pettingzoo import ParallelEnv  # type: ignore[import-untyped]
+from collections.abc import Callable
+from typing import Any
+
+import numpy as np
 from gymnasium.spaces import Box, Dict, Discrete  # type: ignore[import-untyped]
-from .zmq_client import ZMQClient  # type: ignore[import-untyped]
+from pettingzoo import ParallelEnv  # type: ignore[import-untyped]
+
 from .logging_utils import get_logger
-from typing import Optional, Callable, Any, Tuple, Dict as TDict
+from .zmq_client import ZMQClient  # type: ignore[import-untyped]
 
 
 class ArgosEnv(ParallelEnv):
@@ -21,27 +24,25 @@ class ArgosEnv(ParallelEnv):
     def __init__(
         self,
         argos_file: str,
-        expected_num_agents: Optional[int] = None,
+        expected_num_agents: int | None = None,
         startup_delay: float = 3.0,
         max_steps: int = 1000,
         client_timeout_ms: int = 5000,
         log_level: str = "INFO",
         log_format: str = "text",
         quiet: bool = False,
-        controller_log_level: Optional[str] = None,
-        loop_log_level: Optional[str] = None,
+        controller_log_level: str | None = None,
+        loop_log_level: str | None = None,
         # Single extensibility mechanism: reward_fn callback.
-        reward_fn: Optional[
-            Callable[
-                [TDict[str, Any]],
-                Tuple[float, Optional[TDict[str, float]], TDict[str, Any]],
-            ]
-        ] = None,
+        reward_fn: Callable[
+            [dict[str, Any]], tuple[float, dict[str, float] | None, dict[str, Any]]
+        ]
+        | None = None,
         # Dynamic ZMQ port configuration
-        port: Optional[int] = None,
+        port: int | None = None,
         port_base: int = 5555,
-        port_env_vars: Tuple[str, ...] = ("ARGOS_ZMQ_PORT", "ZOO_ZMQ_PORT", "ZMQ_PORT"),
-        seed: Optional[int] = None,
+        port_env_vars: tuple[str, ...] = ("ARGOS_ZMQ_PORT", "ZOO_ZMQ_PORT", "ZMQ_PORT"),
+        seed: int | None = None,
         **kwargs: Any,
     ):
         """ARGoS ParallelEnv wrapper.
@@ -94,8 +95,8 @@ class ArgosEnv(ParallelEnv):
         self._expected_num_agents = expected_num_agents
         self._max_steps = int(max_steps)
         self.timestep = 0
-        self._current_seed: Optional[int] = None
-        self.np_random: Optional[np.random.Generator] = None
+        self._current_seed: int | None = None
+        self.np_random: np.random.Generator | None = None
         self._client_timeout_ms = client_timeout_ms
         self._closed = False  # Graceful shutdown state flag
         self._log_threads: list[threading.Thread] = []
@@ -151,7 +152,7 @@ class ArgosEnv(ParallelEnv):
         }
         # Reward callback (single path) and generic per-episode mutable state cache
         self._reward_fn = reward_fn
-        self._reward_state: TDict[str, Any] = {}
+        self._reward_state: dict[str, Any] = {}
 
     def _log_stream(self, stream, prefix):
         """Forward subprocess output to logger (respects quiet mode)."""
@@ -161,7 +162,7 @@ class ArgosEnv(ParallelEnv):
                 # Use logger which respects quiet mode (effective_level=ERROR when quiet)
                 self.logger.debug(f"[{prefix}] {line}")
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache  # noqa: B019 - PettingZoo's recommended pattern
     def observation_space(self, agent):
         # 24 proximity sensor values
         return Dict(
@@ -171,7 +172,7 @@ class ArgosEnv(ParallelEnv):
             }
         )
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache  # noqa: B019 - PettingZoo's recommended pattern
     def action_space(self, agent):
         # Discrete action space according to _action_index_to_name
         return Discrete(len(self._action_index_to_name))
@@ -197,7 +198,7 @@ class ArgosEnv(ParallelEnv):
             if isinstance(obs_block, dict) and obs_block.get("schema") == "compact_v1":
                 discovered = list(obs_block.get("agents", []))
             else:
-                discovered = sorted(list(obs_block.keys()))
+                discovered = sorted(obs_block.keys())
             if not discovered:
                 raise RuntimeError("No agents found in returned observations.")
             if (
@@ -244,9 +245,9 @@ class ArgosEnv(ParallelEnv):
             self._last_positions = obs_block.get("position", [])
         observations = self._decode_observations(obs_block)
 
-        metrics: TDict[str, Any] = {}
+        metrics: dict[str, Any] = {}
         team_reward = 0.0
-        per_agent: Optional[TDict[str, float]] = None
+        per_agent: dict[str, float] | None = None
         if self._reward_fn is not None:
             # Build data package for callback
             obs_block = reply.get("observations", {}) if isinstance(reply, dict) else {}
@@ -278,13 +279,13 @@ class ArgosEnv(ParallelEnv):
             rewards = {
                 agent: float(per_agent.get(agent, team_reward)) for agent in self.agents
             }
-        terminations = {agent: False for agent in self.agents}
-        truncations = {agent: False for agent in self.agents}
+        terminations = dict.fromkeys(self.agents, False)
+        truncations = dict.fromkeys(self.agents, False)
         infos = {agent: {"metrics": metrics} for agent in self.agents}
 
         self.timestep += 1
         if self.timestep >= self._max_steps:
-            truncations = {agent: True for agent in self.agents}
+            truncations = dict.fromkeys(self.agents, True)
             out = (observations, rewards, terminations, truncations, infos)
             self.agents = []
             return out

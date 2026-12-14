@@ -1,13 +1,13 @@
 """Import bundle unpacking and fingerprint comparison."""
 
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
 from margos.utils.errors import MargosError
-from margos.utils.fingerprint import capture_fingerprint, strip_ansi
+from margos.utils.fingerprint import strip_ansi
 
 
 class ImportError(MargosError):
@@ -44,12 +44,12 @@ def validate_bundle(bundle_path: Path) -> None:
                         context={"Bundle": str(bundle_path)},
                         fix="Ensure the bundle was created with `margos export`",
                     )
-    except zipfile.BadZipFile:
+    except zipfile.BadZipFile as e:
         raise ImportError(
             message="Invalid bundle: not a valid ZIP file",
             context={"Bundle": str(bundle_path)},
             fix="Check the bundle file is not corrupted",
-        )
+        ) from e
 
 
 def import_bundle(

@@ -2,7 +2,6 @@
 
 import tempfile
 from pathlib import Path
-from typing import Optional
 
 
 def get_plugin_paths() -> tuple[Path, Path]:
@@ -41,7 +40,7 @@ def get_plugin_paths() -> tuple[Path, Path]:
 
 def prepare_scenario(
     template_path: str | Path,
-    output_path: Optional[str | Path] = None,
+    output_path: str | Path | None = None,
 ) -> str:
     """Prepare a scenario file by substituting library paths.
 

@@ -3,10 +3,11 @@
 Replaces stdout prints with a lightweight logger to allow quiet/test modes.
 """
 
-import zmq  # type: ignore[import-untyped]
 import time
-from typing import Optional
-from .logging_utils import get_logger, SimpleLogger
+
+import zmq  # type: ignore[import-untyped]
+
+from .logging_utils import SimpleLogger, get_logger
 
 
 class ZMQClient:
@@ -32,7 +33,7 @@ class ZMQClient:
         timeout_ms: int = 5000,
         handshake_attempts: int = 3,
         handshake_timeout_ms: int = 1000,
-        logger: Optional[SimpleLogger] = None,
+        logger: SimpleLogger | None = None,
     ):
         self.context = zmq.Context()
         self.port = port

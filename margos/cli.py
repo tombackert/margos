@@ -1,7 +1,6 @@
 """CLI entry point for Margos."""
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -274,7 +273,7 @@ def resolve_experiment_path(experiment: str, results_dir: str) -> Path:
 
 @app.command()
 def run(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment name (resolves to experiments/configs/<name>.yaml)",
     ),
@@ -347,7 +346,7 @@ def run(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     finally:
         if tb_process is not None and tb_process.poll() is None:
             tb_process.kill()
@@ -378,11 +377,11 @@ def resolve_experiment_path_extended(
 
 @app.command()
 def compare(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment to evaluate",
     ),
-    reference: Optional[str] = typer.Argument(
+    reference: str | None = typer.Argument(
         None,
         help="Reference experiment",
     ),
@@ -487,16 +486,16 @@ def compare(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @app.command()
 def export(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment ID to export",
     ),
-    output: Optional[str] = typer.Option(
+    output: str | None = typer.Option(
         None,
         "--output",
         "-o",
@@ -542,7 +541,7 @@ def export(
         typer.echo(f"Bundle created: {bundle_path}")
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 def resolve_bundle_path(bundle: str, bundles_dir: str) -> Path:
@@ -552,7 +551,7 @@ def resolve_bundle_path(bundle: str, bundles_dir: str) -> Path:
 
 @app.command("import")
 def import_(
-    bundle: Optional[str] = typer.Argument(
+    bundle: str | None = typer.Argument(
         None,
         help="Bundle file to import",
     ),
@@ -616,12 +615,12 @@ def import_(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @app.command()
 def show(
-    category: Optional[str] = typer.Argument(
+    category: str | None = typer.Argument(
         None,
         help="Category to show: configs, results, imported, bundles, or all",
     ),

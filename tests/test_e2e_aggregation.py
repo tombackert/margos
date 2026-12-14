@@ -228,7 +228,9 @@ class TestAggregationScenarioE2E:
             if not metrics_file.exists():
                 return None
             lines = [
-                l for l in metrics_file.read_text().strip().split("\n") if l.strip()
+                line
+                for line in metrics_file.read_text().strip().split("\n")
+                if line.strip()
             ]
             if not lines:
                 return None
@@ -276,8 +278,9 @@ class TestAggregationRewardFunction:
 
     def test_reward_function_returns_expected_format(self) -> None:
         """Reward function returns (team_reward, per_agent, metrics)."""
-        from margos.argos_zoo import aggregation_reward
         import numpy as np
+
+        from margos.argos_zoo import aggregation_reward
 
         # Simulate data
         data = {

@@ -21,7 +21,7 @@ from margos.config import (
     save_frozen_config,
 )
 from margos.logging import create_logger, create_tensorboard_logger
-from margos.utils.errors import ConfigNotFoundError, TrainingError, ValidationError
+from margos.utils.errors import ConfigNotFoundError, TrainingError
 from margos.utils.fingerprint import capture_fingerprint, save_fingerprint
 from margos.utils.progress import TrainingProgress
 from margos.utils.seeds import set_all_seeds
@@ -273,13 +273,13 @@ def execute_training_script(
             message="Training script has syntax error",
             context={"script": str(script_path), "error": str(e)},
             fix="Fix the syntax error in the training script",
-        )
+        ) from e
     except ModuleNotFoundError as e:
         raise TrainingError(
             message="Training script import failed",
             context={"script": str(script_path), "error": str(e)},
             fix="Check that the training script exists and has no import errors",
-        )
+        ) from e
 
     # Check for main function
     if not hasattr(module, "main"):
@@ -311,7 +311,7 @@ def execute_training_script(
             message="Training script execution failed",
             context={"script": str(script_path), "error": str(e)},
             fix="Check the training script for runtime errors",
-        )
+        ) from e
     finally:
         # Ensure progress bar is cleaned up
         progress.finish()

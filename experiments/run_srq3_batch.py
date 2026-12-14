@@ -21,9 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from margos.analysis.compare import compare_runs
-from margos.analysis.report import calculate_auc, read_metrics
-from margos.orchestrator import run_experiment
+from margos.analysis.compare import compare_runs  # noqa: E402
+from margos.analysis.report import calculate_auc, read_metrics  # noqa: E402
+from margos.orchestrator import run_experiment  # noqa: E402
 
 CONFIG_PATH = str(ROOT / "experiments" / "configs" / "aggregation_srq3.yaml")
 CSV_PATH = (
@@ -167,7 +167,7 @@ def main() -> None:
     print(f"\n{'=' * 50}")
     print(f"SRQ3 Results: {pass_count}/{args.n} passed ({success_rate:.1f}%)")
     print(f"Reward std dev: {reward_std:.4f}")
-    print(f"Threshold: ≥90% required")
+    print("Threshold: ≥90% required")
     print(f"Result: {'✓ H3 SUPPORTED' if success_rate >= 90 else '✗ H3 NOT SUPPORTED'}")
     print(f"CSV: {CSV_PATH}")
 

@@ -1,9 +1,9 @@
 """Report generation for experiment analysis."""
 
 import json
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 import matplotlib
 import matplotlib.pyplot as plt

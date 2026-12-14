@@ -3,7 +3,6 @@
 import random
 
 import numpy as np
-import pytest
 import torch
 
 from margos.utils.seeds import get_seed_state, set_all_seeds

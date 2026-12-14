@@ -1,6 +1,5 @@
 """Tests for the training orchestrator."""
 
-import os
 from pathlib import Path
 
 import pytest
@@ -13,11 +12,11 @@ class TestCreateOutputDir:
     def test_creates_directory(self, tmp_path: Path) -> None:
         """Output directory is created."""
         from margos.config.schema import (
-            MargosConfig,
             ExperimentConfig,
+            MargosConfig,
+            OutputConfig,
             ScenarioConfig,
             TrainingConfig,
-            OutputConfig,
         )
         from margos.orchestrator import create_output_dir
 
@@ -36,11 +35,11 @@ class TestCreateOutputDir:
     def test_creates_logs_subdir(self, tmp_path: Path) -> None:
         """Logs subdirectory is created."""
         from margos.config.schema import (
-            MargosConfig,
             ExperimentConfig,
+            MargosConfig,
+            OutputConfig,
             ScenarioConfig,
             TrainingConfig,
-            OutputConfig,
         )
         from margos.orchestrator import create_output_dir
 
@@ -59,11 +58,11 @@ class TestCreateOutputDir:
     def test_creates_checkpoints_subdir(self, tmp_path: Path) -> None:
         """Checkpoints subdirectory is created."""
         from margos.config.schema import (
-            MargosConfig,
             ExperimentConfig,
+            MargosConfig,
+            OutputConfig,
             ScenarioConfig,
             TrainingConfig,
-            OutputConfig,
         )
         from margos.orchestrator import create_output_dir
 
@@ -82,11 +81,11 @@ class TestCreateOutputDir:
     def test_directory_name_format(self, tmp_path: Path) -> None:
         """Directory name follows expected format."""
         from margos.config.schema import (
-            MargosConfig,
             ExperimentConfig,
+            MargosConfig,
+            OutputConfig,
             ScenarioConfig,
             TrainingConfig,
-            OutputConfig,
         )
         from margos.orchestrator import create_output_dir
 
@@ -166,11 +165,11 @@ class TestExecuteTrainingScript:
     def test_valid_script_executes(self, tmp_path: Path) -> None:
         """Valid training script executes successfully."""
         from margos.config.schema import (
-            MargosConfig,
             ExperimentConfig,
+            MargosConfig,
+            OutputConfig,
             ScenarioConfig,
             TrainingConfig,
-            OutputConfig,
         )
         from margos.orchestrator import execute_training_script
 
@@ -273,8 +272,8 @@ def main(config, callbacks, output_dir):
 
     def test_seeds_set_before_training(self, tmp_path: Path) -> None:
         """Seeds are set before training script imports."""
+
         from margos.orchestrator import run_experiment
-        import random
 
         # Create directory structure
         configs_dir = tmp_path / "experiments" / "configs"

@@ -1,18 +1,18 @@
 """Progress indication utilities for long-running operations."""
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator, Optional
 
 from rich.console import Console
 from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
     Progress,
     SpinnerColumn,
-    TextColumn,
-    BarColumn,
     TaskProgressColumn,
+    TextColumn,
     TimeElapsedColumn,
-    MofNCompleteColumn,
 )
 
 console = Console(force_terminal=True)
@@ -40,8 +40,8 @@ class TrainingProgress:
     """
 
     def __init__(self) -> None:
-        self._progress: Optional[Progress] = None
-        self._task_id: Optional[int] = None
+        self._progress: Progress | None = None
+        self._task_id: int | None = None
         self._started = False
 
     def start(self, total: int, description: str = "Training") -> None:
@@ -72,9 +72,9 @@ class TrainingProgress:
     def update(
         self,
         current: int,
-        total: Optional[int] = None,
+        total: int | None = None,
         reward: float = 0.0,
-        description: Optional[str] = None,
+        description: str | None = None,
     ) -> None:
         """Update progress.
 
@@ -96,7 +96,7 @@ class TrainingProgress:
                 update_kwargs["description"] = description
             self._progress.update(self._task_id, **update_kwargs)
 
-    def finish(self, message: Optional[str] = None) -> None:
+    def finish(self, message: str | None = None) -> None:
         """Finish and close the progress bar.
 
         Args:
@@ -211,8 +211,8 @@ class OperationProgress:
 
     def __init__(self, description: str) -> None:
         self._description = description
-        self._progress: Optional[Progress] = None
-        self._task_id: Optional[int] = None
+        self._progress: Progress | None = None
+        self._task_id: int | None = None
 
     def __enter__(self) -> "OperationProgress":
         self._progress = Progress(

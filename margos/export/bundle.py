@@ -1,9 +1,9 @@
 """Export bundle creation."""
 
 import zipfile
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
