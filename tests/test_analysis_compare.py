@@ -181,7 +181,9 @@ class TestCompareRuns:
         # |10 - 20| / |20| = 10 / 20 = 0.5 (50%)
         assert result["auc_deviation"] == pytest.approx(0.5)
 
-    def test_auc_difference_keeps_handoff_pass_but_fails_strict_repro(self, tmp_path: Path) -> None:
+    def test_auc_difference_keeps_handoff_pass_but_fails_strict_repro(
+        self, tmp_path: Path
+    ) -> None:
         """AUC outside tolerance remains an SRQ5 pass but fails SRQ3 strict reproducibility."""
         run_metrics = [
             {"iteration": 1, "episode_reward_mean": -100.0},
@@ -294,8 +296,12 @@ class TestCompareRuns:
 
     def test_uses_last_50_rewards_when_available(self, tmp_path: Path) -> None:
         """Tail mean uses exactly the last 50 reward values."""
-        run_metrics = [{"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 61)]
-        ref_metrics = [{"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 61)]
+        run_metrics = [
+            {"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 61)
+        ]
+        ref_metrics = [
+            {"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 61)
+        ]
         run_dir = create_experiment_with_metrics(tmp_path / "run", run_metrics)
         ref_dir = create_experiment_with_metrics(tmp_path / "ref", ref_metrics)
 
@@ -308,7 +314,9 @@ class TestCompareRuns:
 
     def test_uses_all_rewards_when_fewer_than_50_exist(self, tmp_path: Path) -> None:
         """Tail mean falls back to all rewards on short runs."""
-        metrics = [{"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 6)]
+        metrics = [
+            {"iteration": i, "episode_reward_mean": float(i)} for i in range(1, 6)
+        ]
         run_dir = create_experiment_with_metrics(tmp_path / "run", metrics)
         ref_dir = create_experiment_with_metrics(tmp_path / "ref", metrics)
 
@@ -321,8 +329,12 @@ class TestCompareRuns:
     def test_config_hash_mismatch_fails(self, tmp_path: Path) -> None:
         """Different config hashes fail strict reproducibility comparison."""
         metrics = [{"iteration": 1, "episode_reward_mean": -100.0}]
-        run_dir = create_experiment_with_metrics(tmp_path / "run", metrics, config_hash="runhash")
-        ref_dir = create_experiment_with_metrics(tmp_path / "ref", metrics, config_hash="refhash")
+        run_dir = create_experiment_with_metrics(
+            tmp_path / "run", metrics, config_hash="runhash"
+        )
+        ref_dir = create_experiment_with_metrics(
+            tmp_path / "ref", metrics, config_hash="refhash"
+        )
 
         result = compare_runs(str(run_dir), str(ref_dir))
 
@@ -334,8 +346,12 @@ class TestCompareRuns:
     def test_config_integrity_mismatch_fails(self, tmp_path: Path) -> None:
         """Failed runtime config integrity fails comparison."""
         metrics = [{"iteration": 1, "episode_reward_mean": -100.0}]
-        run_dir = create_experiment_with_metrics(tmp_path / "run", metrics, config_integrity_match=False)
-        ref_dir = create_experiment_with_metrics(tmp_path / "ref", metrics, config_integrity_match=True)
+        run_dir = create_experiment_with_metrics(
+            tmp_path / "run", metrics, config_integrity_match=False
+        )
+        ref_dir = create_experiment_with_metrics(
+            tmp_path / "ref", metrics, config_integrity_match=True
+        )
 
         result = compare_runs(str(run_dir), str(ref_dir))
 
@@ -344,7 +360,9 @@ class TestCompareRuns:
         assert result["repro_pass"] is False
         assert result["passed"] is True
 
-    def test_missing_config_integrity_is_permissive_for_legacy_artifacts(self, tmp_path: Path) -> None:
+    def test_missing_config_integrity_is_permissive_for_legacy_artifacts(
+        self, tmp_path: Path
+    ) -> None:
         """Missing runtime config integrity artifact preserves legacy replayability."""
         metrics = [{"iteration": 1, "episode_reward_mean": -100.0}]
         run_dir = create_experiment_with_metrics(tmp_path / "run", metrics)
@@ -361,7 +379,9 @@ class TestCompareRuns:
         assert result["repro_pass"] is True
         assert result["passed"] is True
 
-    def test_recomputes_hash_from_frozen_config_when_hash_missing(self, tmp_path: Path) -> None:
+    def test_recomputes_hash_from_frozen_config_when_hash_missing(
+        self, tmp_path: Path
+    ) -> None:
         """Falls back to config.yaml when config_hash.txt is missing."""
         metrics = [{"iteration": 1, "episode_reward_mean": -100.0}]
         config = {

@@ -121,19 +121,24 @@ margos/config/
 # margos/config/schema.py
 from pydantic import BaseModel
 
+
 class ExperimentConfig(BaseModel):
     name: str
     seed: int
 
+
 class ScenarioConfig(BaseModel):
     file: str  # Path to .argos file
+
 
 class TrainingConfig(BaseModel):
     script: str  # Path to training script
     iterations: int = 100
 
+
 class OutputConfig(BaseModel):
     dir: str = "results/"
+
 
 class MargosConfig(BaseModel):
     experiment: ExperimentConfig
@@ -149,6 +154,7 @@ import yaml
 from pathlib import Path
 from .schema import MargosConfig
 
+
 def load_config(path: str) -> MargosConfig:
     """
     Load and validate config from YAML file.
@@ -159,6 +165,7 @@ def load_config(path: str) -> MargosConfig:
     """
     pass
 
+
 def resolve_paths(config: MargosConfig, base_dir: Path) -> MargosConfig:
     """
     Resolve relative paths in config to absolute paths.
@@ -166,12 +173,14 @@ def resolve_paths(config: MargosConfig, base_dir: Path) -> MargosConfig:
     """
     pass
 
+
 def hash_config(config: MargosConfig) -> str:
     """
     Generate SHA256 hash of config for integrity verification.
     Normalizes config (sorted keys, no whitespace variance).
     """
     pass
+
 
 def save_frozen_config(config: MargosConfig, output_dir: Path) -> Path:
     """
@@ -259,6 +268,7 @@ Note: ARGoS seeding is handled by ArgosToZoo via `env.reset(seed=X)`.
 ```python
 # margos/utils/seeds.py
 
+
 def set_all_seeds(seed: int) -> None:
     """
     Propagate seed to all Python-side RNG sources.
@@ -275,6 +285,7 @@ def set_all_seeds(seed: int) -> None:
     Note: ARGoS seeding handled separately by ArgosEnv.reset(seed=X)
     """
     pass
+
 
 def get_seed_state() -> dict:
     """
@@ -360,6 +371,7 @@ env_fingerprint:
 # margos/utils/fingerprint.py
 from pathlib import Path
 
+
 def capture_fingerprint() -> dict:
     """
     Capture current environment metadata.
@@ -380,12 +392,14 @@ def capture_fingerprint() -> dict:
     """
     pass
 
+
 def save_fingerprint(fingerprint: dict, output_dir: Path) -> Path:
     """
     Save fingerprint to YAML file in output directory.
     Returns path to saved file.
     """
     pass
+
 
 def compare_fingerprints(current: dict, reference: dict) -> dict:
     """
@@ -485,6 +499,7 @@ from pathlib import Path
 import json
 from datetime import datetime
 
+
 class MetricsLogger(DefaultCallbacks):
     """
     RLlib callback that logs training metrics to JSONL file.
@@ -520,9 +535,11 @@ class MetricsLogger(DefaultCallbacks):
 ```python
 # margos/logging/__init__.py
 
+
 def create_logger(output_dir: Path) -> MetricsLogger:
     """Factory function to create configured MetricsLogger."""
     pass
+
 
 def read_metrics(log_path: Path) -> list[dict]:
     """Read all metrics from JSONL log file."""
@@ -624,6 +641,7 @@ From DesignBrainstorm.md:
 ```python
 # tests/test_argos_integration.py
 
+
 def test_argos_env_creation():
     """Verify ArgosEnv can be created and stepped."""
     from zoo.argos_env import ArgosEnv
@@ -644,6 +662,7 @@ def test_argos_env_creation():
     obs, rewards, terms, truncs, infos = env.step(actions)
 
     env.close()
+
 
 def test_argos_seeding():
     """Verify seeding produces deterministic results."""
@@ -718,6 +737,7 @@ From LowLevelArchitectureBrainstorm.md:
 from pathlib import Path
 from datetime import datetime
 
+
 def run_experiment(config_path: str) -> str:
     """
     Execute full training pipeline.
@@ -744,6 +764,7 @@ def run_experiment(config_path: str) -> str:
     """
     pass
 
+
 def create_output_dir(config: MargosConfig) -> Path:
     """
     Create timestamped output directory.
@@ -756,11 +777,9 @@ def create_output_dir(config: MargosConfig) -> Path:
     """
     pass
 
+
 def execute_training_script(
-    script_path: Path,
-    config: MargosConfig,
-    callbacks: list,
-    output_dir: Path
+    script_path: Path, config: MargosConfig, callbacks: list, output_dir: Path
 ) -> None:
     """
     Dynamic import and execute training script.
@@ -799,12 +818,7 @@ def run_experiment(config_path: str) -> str:
     callbacks = [logger]
 
     # 7. Execute training script
-    execute_training_script(
-        Path(config.training.script),
-        config,
-        callbacks,
-        output_dir
-    )
+    execute_training_script(Path(config.training.script), config, callbacks, output_dir)
 
     return str(output_dir)
 ```
@@ -829,13 +843,13 @@ except ModuleNotFoundError as e:
     raise TrainingError(
         message="Training script import failed",
         context={"script": str(script_path), "error": str(e)},
-        fix="Check that the training script exists and has no import errors"
+        fix="Check that the training script exists and has no import errors",
     )
 except AttributeError:
     raise TrainingError(
         message="Training script missing main() function",
         context={"script": str(script_path)},
-        fix="Ensure training script exports: def main(config, callbacks, output_dir)"
+        fix="Ensure training script exports: def main(config, callbacks, output_dir)",
     )
 ```
 
@@ -917,12 +931,14 @@ Aggregation training script following Margos convention.
 Margos calls: main(config, callbacks, output_dir)
 """
 
+
 def aggregation_reward(observations: dict, actions: dict, info: dict) -> dict:
     """
     Simple aggregation reward: closer to center of mass = higher reward.
     """
     # Implementation based on robot positions from observations
     pass
+
 
 def main(config: dict, callbacks: list, output_dir: str):
     """
@@ -962,7 +978,9 @@ def main(config: dict, callbacks: list, output_dir: str):
     iterations = config.get("training", {}).get("iterations", 10)
     for i in range(iterations):
         result = algo.train()
-        print(f"Iteration {i+1}/{iterations}: reward={result['episode_reward_mean']:.2f}")
+        print(
+            f"Iteration {i + 1}/{iterations}: reward={result['episode_reward_mean']:.2f}"
+        )
 
         # Save checkpoint at end
         if i == iterations - 1:

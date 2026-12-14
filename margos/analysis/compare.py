@@ -2,17 +2,19 @@
 
 from pathlib import Path
 
-from margos.config import read_config_hash
-from margos.analysis.report import calculate_auc, read_metrics
-from margos.utils.errors import MargosError
-from margos.utils.errors import ValidationError
 import yaml
+
+from margos.analysis.report import calculate_auc, read_metrics
+from margos.config import read_config_hash
+from margos.utils.errors import MargosError, ValidationError
 
 
 class ComparisonError(MargosError):
     """Raised when comparison fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,
@@ -53,8 +55,16 @@ def compare_runs(
     run_metrics = read_metrics(run_log)
     ref_metrics = read_metrics(ref_log)
 
-    run_rewards = [m["episode_reward_mean"] for m in run_metrics if m.get("episode_reward_mean") is not None]
-    ref_rewards = [m["episode_reward_mean"] for m in ref_metrics if m.get("episode_reward_mean") is not None]
+    run_rewards = [
+        m["episode_reward_mean"]
+        for m in run_metrics
+        if m.get("episode_reward_mean") is not None
+    ]
+    ref_rewards = [
+        m["episode_reward_mean"]
+        for m in ref_metrics
+        if m.get("episode_reward_mean") is not None
+    ]
 
     run_tail_rewards = run_rewards[-reward_window:]
     ref_tail_rewards = ref_rewards[-reward_window:]
@@ -96,7 +106,9 @@ def compare_runs(
     tail_mean_match = tail_mean_deviation <= tolerance
     auc_match = auc_deviation <= tolerance
     handoff_pass = tail_mean_match
-    repro_pass = tail_mean_match and auc_match and config_hash_match and config_integrity_match
+    repro_pass = (
+        tail_mean_match and auc_match and config_hash_match and config_integrity_match
+    )
 
     return {
         "comparison_method": "tail_mean",

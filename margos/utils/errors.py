@@ -9,7 +9,9 @@ import typer
 class MargosError(Exception):
     """Base exception for Margos errors."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         self.message = message
         self.context = context or {}
         self.fix = fix
@@ -52,7 +54,9 @@ class BundleNotFoundError(MargosError):
 class ValidationError(MargosError):
     """Raised when validation fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,
@@ -63,7 +67,9 @@ class ValidationError(MargosError):
 class TrainingError(MargosError):
     """Raised when training script execution fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,

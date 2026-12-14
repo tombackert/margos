@@ -91,29 +91,33 @@ import typer
 
 app = typer.Typer()
 
+
 @app.command()
 def run(
     experiment: str = typer.Argument(..., help="Experiment name"),
-    config_dir: str = typer.Option("experiments/configs", help="Override config dir")
+    config_dir: str = typer.Option("experiments/configs", help="Override config dir"),
 ):
     """Run an experiment from config file."""
     pass
 
+
 @app.command()
 def report(
     experiment: str = typer.Argument(..., help="Experiment ID"),
-    reference: str = typer.Option(None, help="Reference for comparison")
+    reference: str = typer.Option(None, help="Reference for comparison"),
 ):
     """Generate report for an experiment."""
     pass
 
+
 @app.command()
 def export(
     experiment: str = typer.Argument(..., help="Experiment ID"),
-    output: str = typer.Option(None, help="Output bundle path")
+    output: str = typer.Option(None, help="Output bundle path"),
 ):
     """Export experiment to shareable bundle."""
     pass
+
 
 @app.command("import")
 def import_(bundle: str = typer.Argument(..., help="Bundle file")):
@@ -156,9 +160,11 @@ output:
 ```python
 # config/loader.py
 
+
 def load_config(path: str) -> dict:
     """Load and parse YAML config file."""
     pass
+
 
 def validate_config(config: dict) -> tuple[bool, list[str]]:
     """
@@ -167,9 +173,11 @@ def validate_config(config: dict) -> tuple[bool, list[str]]:
     """
     pass
 
+
 def hash_config(config: dict) -> str:
     """Generate SHA256 hash of config for integrity checking."""
     pass
+
 
 def resolve_paths(config: dict, base_dir: str) -> dict:
     """Resolve relative paths in config to absolute paths."""
@@ -192,6 +200,7 @@ def resolve_paths(config: dict, base_dir: str) -> dict:
 
 ```python
 # orchestrator/runner.py
+
 
 def run_experiment(config_path: str) -> str:
     """
@@ -223,6 +232,7 @@ def run_experiment(config_path: str) -> str:
 # orchestrator/runner.py
 import importlib.util
 
+
 def run_experiment(config_path: str) -> str:
     config = load_config(config_path)
     output_dir = create_output_dir(config)
@@ -235,8 +245,7 @@ def run_experiment(config_path: str) -> str:
 
     # Dynamic import
     spec = importlib.util.spec_from_file_location(
-        "training_script",
-        config["training"]["script"]
+        "training_script", config["training"]["script"]
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -253,6 +262,7 @@ Training scripts must export a `main(config, callbacks, output_dir)` function:
 
 ```python
 # training/aggregation.py
+
 
 def main(config: dict, callbacks: list, output_dir: str):
     """
@@ -295,7 +305,7 @@ def main(config: dict, callbacks: list, output_dir: str):
 
         # Save checkpoint periodically
         if (i + 1) % 10 == 0:
-            algo.save(f"{output_dir}/checkpoints/iter_{i+1}")
+            algo.save(f"{output_dir}/checkpoints/iter_{i + 1}")
 
     algo.stop()
 ```
@@ -321,6 +331,7 @@ From ArgosToZooArchitecture.md:
 ```python
 # logging/callbacks.py
 from ray.rllib.algorithms.callbacks import DefaultCallbacks
+
 
 class MetricsLogger(DefaultCallbacks):
     """RLlib callback that logs metrics to JSONL file."""
@@ -372,6 +383,7 @@ class MetricsLogger(DefaultCallbacks):
 ```python
 # analysis/report.py
 
+
 def generate_report(experiment_dir: str, reference_dir: str = None) -> str:
     """
     Generate analysis report for experiment.
@@ -384,6 +396,7 @@ def generate_report(experiment_dir: str, reference_dir: str = None) -> str:
     """
     pass
 
+
 def plot_learning_curve(log_path: str, output_path: str):
     """Generate learning curve plot from metrics log."""
     pass
@@ -391,6 +404,7 @@ def plot_learning_curve(log_path: str, output_path: str):
 
 ```python
 # analysis/compare.py
+
 
 def compare_runs(run_dir: str, reference_dir: str, tolerance: float = 0.01) -> dict:
     """
@@ -406,6 +420,7 @@ def compare_runs(run_dir: str, reference_dir: str, tolerance: float = 0.01) -> d
         }
     """
     pass
+
 
 def calculate_auc(log_path: str) -> float:
     """Calculate area under learning curve."""
@@ -443,6 +458,7 @@ bundle.zip
 ```python
 # export/bundle.py
 
+
 def export_bundle(experiment_dir: str, output_path: str = None) -> str:
     """
     Create shareable bundle from experiment.
@@ -450,6 +466,7 @@ def export_bundle(experiment_dir: str, output_path: str = None) -> str:
     Returns: Path to created bundle.zip
     """
     pass
+
 
 def create_manifest(experiment_dir: str) -> dict:
     """Create bundle manifest with metadata."""
@@ -459,6 +476,7 @@ def create_manifest(experiment_dir: str) -> dict:
 ```python
 # export/importer.py
 
+
 def import_bundle(bundle_path: str, target_dir: str = None) -> str:
     """
     Import bundle and prepare for reproduction.
@@ -466,6 +484,7 @@ def import_bundle(bundle_path: str, target_dir: str = None) -> str:
     Returns: Path to imported experiment directory
     """
     pass
+
 
 def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
     """
@@ -491,6 +510,7 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
 ```python
 # utils/seeds.py
 
+
 def set_all_seeds(seed: int):
     """
     Propagate seed to all RNG sources.
@@ -509,6 +529,7 @@ def set_all_seeds(seed: int):
 ```python
 # utils/fingerprint.py
 
+
 def capture_fingerprint() -> dict:
     """
     Capture current environment metadata.
@@ -526,6 +547,7 @@ def capture_fingerprint() -> dict:
         }
     """
     pass
+
 
 def save_fingerprint(fingerprint: dict, path: str):
     """Save fingerprint to YAML file."""

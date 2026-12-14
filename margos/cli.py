@@ -1,7 +1,6 @@
 """CLI entry point for Margos."""
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -87,7 +86,9 @@ def list_bundles(bundles_dir: str = "bundles") -> list[str]:
     return list_items(bundles_dir, pattern="*.zip")
 
 
-def select_from_list(items: list[str], prompt: str, allow_exit: bool = True) -> str | None:
+def select_from_list(
+    items: list[str], prompt: str, allow_exit: bool = True
+) -> str | None:
     """Prompt user to select from a numbered list.
 
     Args:
@@ -119,7 +120,9 @@ def select_from_list(items: list[str], prompt: str, allow_exit: bool = True) -> 
                 return items[idx]
             if idx == -1 and allow_exit:  # User entered 0
                 return None
-            console.print(f"[red]Please enter a number between 1 and {len(items)}[/red]")
+            console.print(
+                f"[red]Please enter a number between 1 and {len(items)}[/red]"
+            )
         except ValueError:
             console.print("[red]Please enter a valid number (or 'q' to cancel)[/red]")
 
@@ -159,9 +162,12 @@ def select_from_grouped_list(
             idx = int(choice) - 1
             if 0 <= idx < len(options):
                 return options[idx]
-            console.print(f"[red]Please enter a number between 1 and {len(options)}[/red]")
+            console.print(
+                f"[red]Please enter a number between 1 and {len(options)}[/red]"
+            )
         except ValueError:
             console.print("[red]Please enter a valid number (or 'q' to cancel)[/red]")
+
 
 def _print_run_summary(output_dir: str) -> None:
     """Print a Rich summary table after training completes."""
@@ -176,7 +182,11 @@ def _print_run_summary(output_dir: str) -> None:
         typer.echo(f"\nOutput: {output_dir}")
         return
 
-    rewards = [m["episode_reward_mean"] for m in metrics if m.get("episode_reward_mean") is not None]
+    rewards = [
+        m["episode_reward_mean"]
+        for m in metrics
+        if m.get("episode_reward_mean") is not None
+    ]
     final_reward = rewards[-1] if rewards else None
     best_reward = max(rewards) if rewards else None
     auc = calculate_auc(metrics) if rewards else None
@@ -193,8 +203,12 @@ def _print_run_summary(output_dir: str) -> None:
     table.add_column("Metric", style="dim")
     table.add_column("Value", justify="right")
 
-    table.add_row("Final Reward", f"{final_reward:.2f}" if final_reward is not None else "N/A")
-    table.add_row("Best Reward", f"{best_reward:.2f}" if best_reward is not None else "N/A")
+    table.add_row(
+        "Final Reward", f"{final_reward:.2f}" if final_reward is not None else "N/A"
+    )
+    table.add_row(
+        "Best Reward", f"{best_reward:.2f}" if best_reward is not None else "N/A"
+    )
     table.add_row("AUC", f"{auc:.1f}" if auc is not None else "N/A")
     table.add_row("Duration", duration)
     table.add_row("Iterations", str(iterations))
@@ -217,7 +231,9 @@ _verbose: bool = False
 
 @app.callback()
 def main(
-    verbose: bool = typer.Option(False, "--verbose", "-v", help="Show full traceback on errors"),
+    verbose: bool = typer.Option(
+        False, "--verbose", "-v", help="Show full traceback on errors"
+    ),
 ) -> None:
     """Margos for MARL experiment workflows."""
     global _verbose
@@ -257,12 +273,19 @@ def resolve_experiment_path(experiment: str, results_dir: str) -> Path:
 
 @app.command()
 def run(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment name (resolves to experiments/configs/<name>.yaml)",
     ),
-    config_dir: str = typer.Option("experiments/configs", "--config-dir", "-c", help="Override config directory"),
-    imported_dir: str = typer.Option("experiments/imported", "--imported-dir", "-i", help="Imported experiments directory"),
+    config_dir: str = typer.Option(
+        "experiments/configs", "--config-dir", "-c", help="Override config directory"
+    ),
+    imported_dir: str = typer.Option(
+        "experiments/imported",
+        "--imported-dir",
+        "-i",
+        help="Imported experiments directory",
+    ),
 ) -> None:
     """Run an experiment from config file.
 
@@ -278,7 +301,9 @@ def run(
             configs = list_configs(config_dir)
             imported = list_imported(imported_dir)
 
-            all_options = [("config", c) for c in configs] + [("imported", i) for i in imported]
+            all_options = [("config", c) for c in configs] + [
+                ("imported", i) for i in imported
+            ]
 
             if not all_options:
                 typer.echo("No experiments found in configs or imported directories.")
@@ -287,7 +312,10 @@ def run(
             result = select_from_grouped_list(
                 all_options,
                 "Available experiments:",
-                {"config": "Configs (experiments/configs/):", "imported": "Imported (experiments/imported/):"},
+                {
+                    "config": "Configs (experiments/configs/):",
+                    "imported": "Imported (experiments/imported/):",
+                },
             )
             if result is None:
                 console.print("[dim]Cancelled.[/dim]")
@@ -296,7 +324,10 @@ def run(
             source, experiment = result
 
         # Resolve config path based on source
-        if source == "imported" or (Path(imported_dir) / experiment / "config.yaml").exists():
+        if (
+            source == "imported"
+            or (Path(imported_dir) / experiment / "config.yaml").exists()
+        ):
             config_path = Path(imported_dir) / experiment / "config.yaml"
         else:
             config_path = resolve_config_path(experiment, config_dir)
@@ -315,13 +346,15 @@ def run(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     finally:
         if tb_process is not None and tb_process.poll() is None:
             tb_process.kill()
 
 
-def resolve_experiment_path_extended(experiment: str, results_dir: str, imported_dir: str) -> Path:
+def resolve_experiment_path_extended(
+    experiment: str, results_dir: str, imported_dir: str
+) -> Path:
     """Resolve experiment ID to path, checking both results and imported directories."""
     path = Path(experiment)
 
@@ -344,16 +377,23 @@ def resolve_experiment_path_extended(experiment: str, results_dir: str, imported
 
 @app.command()
 def compare(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment to evaluate",
     ),
-    reference: Optional[str] = typer.Argument(
+    reference: str | None = typer.Argument(
         None,
         help="Reference experiment",
     ),
-    results_dir: str = typer.Option("results", "--results-dir", "-d", help="Override results directory"),
-    imported_dir: str = typer.Option("experiments/imported", "--imported-dir", "-i", help="Imported experiments directory"),
+    results_dir: str = typer.Option(
+        "results", "--results-dir", "-d", help="Override results directory"
+    ),
+    imported_dir: str = typer.Option(
+        "experiments/imported",
+        "--imported-dir",
+        "-i",
+        help="Imported experiments directory",
+    ),
 ) -> None:
     """Compare two experiments and report SRQ5 and SRQ3 outcomes.
 
@@ -368,13 +408,18 @@ def compare(
         margos compare exp_v1 exp_v2             # Compare exp_v1 against exp_v2
         margos compare exp_v1                    # Select reference interactively
     """
-    group_labels = {"results": "Results (results/):", "imported": "Imported (experiments/imported/):"}
+    group_labels = {
+        "results": "Results (results/):",
+        "imported": "Imported (experiments/imported/):",
+    }
 
     try:
         # Build list of all available experiments
         results = list_results(results_dir)
         imported = list_imported(imported_dir)
-        all_options = [("results", r) for r in results] + [("imported", i) for i in imported]
+        all_options = [("results", r) for r in results] + [
+            ("imported", i) for i in imported
+        ]
 
         # Interactive selection if no experiment provided
         if experiment is None:
@@ -382,14 +427,18 @@ def compare(
                 typer.echo("No experiments found in results or imported directories.")
                 raise typer.Exit(1)
 
-            result = select_from_grouped_list(all_options, "Select experiment to evaluate:", group_labels)
+            result = select_from_grouped_list(
+                all_options, "Select experiment to evaluate:", group_labels
+            )
             if result is None:
                 console.print("[dim]Cancelled.[/dim]")
                 raise typer.Exit(0)
 
             _, experiment = result
 
-        experiment_path = resolve_experiment_path_extended(experiment, results_dir, imported_dir)
+        experiment_path = resolve_experiment_path_extended(
+            experiment, results_dir, imported_dir
+        )
 
         if not experiment_path.exists():
             raise ExperimentNotFoundError(str(experiment_path))
@@ -397,7 +446,9 @@ def compare(
         # Interactive reference selection if no reference provided
         reference_path = None
         if reference:
-            reference_path = resolve_experiment_path_extended(reference, results_dir, imported_dir)
+            reference_path = resolve_experiment_path_extended(
+                reference, results_dir, imported_dir
+            )
             if not reference_path.exists():
                 raise ExperimentNotFoundError(str(reference_path))
         else:
@@ -417,7 +468,9 @@ def compare(
                 raise typer.Exit(0)
 
             _, ref_name = result
-            reference_path = resolve_experiment_path_extended(ref_name, results_dir, imported_dir)
+            reference_path = resolve_experiment_path_extended(
+                ref_name, results_dir, imported_dir
+            )
 
         typer.echo(f"Comparing: {experiment}")
         typer.echo(f"Reference: {reference_path.name}")
@@ -433,17 +486,24 @@ def compare(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @app.command()
 def export(
-    experiment: Optional[str] = typer.Argument(
+    experiment: str | None = typer.Argument(
         None,
         help="Experiment ID to export",
     ),
-    output: Optional[str] = typer.Option(None, "--output", "-o", help="Output bundle path (default: bundles/<experiment>.zip)"),
-    results_dir: str = typer.Option("results", "--results-dir", "-d", help="Override results directory"),
+    output: str | None = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Output bundle path (default: bundles/<experiment>.zip)",
+    ),
+    results_dir: str = typer.Option(
+        "results", "--results-dir", "-d", help="Override results directory"
+    ),
 ) -> None:
     """Export experiment to shareable bundle.
 
@@ -481,7 +541,7 @@ def export(
         typer.echo(f"Bundle created: {bundle_path}")
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 def resolve_bundle_path(bundle: str, bundles_dir: str) -> Path:
@@ -491,11 +551,13 @@ def resolve_bundle_path(bundle: str, bundles_dir: str) -> Path:
 
 @app.command("import")
 def import_(
-    bundle: Optional[str] = typer.Argument(
+    bundle: str | None = typer.Argument(
         None,
         help="Bundle file to import",
     ),
-    bundles_dir: str = typer.Option("bundles", "--bundles-dir", "-b", help="Bundles directory (override default)"),
+    bundles_dir: str = typer.Option(
+        "bundles", "--bundles-dir", "-b", help="Bundles directory (override default)"
+    ),
 ) -> None:
     """Import experiment bundle.
 
@@ -553,19 +615,30 @@ def import_(
 
     except MargosError as e:
         display_error(e, verbose=_verbose)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @app.command()
 def show(
-    category: Optional[str] = typer.Argument(
+    category: str | None = typer.Argument(
         None,
         help="Category to show: configs, results, imported, bundles, or all",
     ),
-    config_dir: str = typer.Option("experiments/configs", "--config-dir", "-c", help="Config directory"),
-    results_dir: str = typer.Option("results", "--results-dir", "-d", help="Results directory"),
-    imported_dir: str = typer.Option("experiments/imported", "--imported-dir", "-i", help="Imported experiments directory"),
-    bundles_dir: str = typer.Option("bundles", "--bundles-dir", "-b", help="Bundles directory"),
+    config_dir: str = typer.Option(
+        "experiments/configs", "--config-dir", "-c", help="Config directory"
+    ),
+    results_dir: str = typer.Option(
+        "results", "--results-dir", "-d", help="Results directory"
+    ),
+    imported_dir: str = typer.Option(
+        "experiments/imported",
+        "--imported-dir",
+        "-i",
+        help="Imported experiments directory",
+    ),
+    bundles_dir: str = typer.Option(
+        "bundles", "--bundles-dir", "-b", help="Bundles directory"
+    ),
 ) -> None:
     """Show available configs, experiments, or bundles.
 
@@ -623,7 +696,9 @@ m_app = typer.Typer(
 
 @m_app.callback()
 def m_main(
-    verbose: bool = typer.Option(False, "--verbose", "-v", help="Show full traceback on errors"),
+    verbose: bool = typer.Option(
+        False, "--verbose", "-v", help="Show full traceback on errors"
+    ),
 ) -> None:
     global _verbose
     _verbose = verbose

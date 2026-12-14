@@ -25,8 +25,16 @@ class TestReadMetrics:
     def test_reads_valid_metrics(self, tmp_path: Path) -> None:
         """Reads metrics from valid JSONL file."""
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -90.0, "timestamp": "2024-01-01T10:01:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -90.0,
+                "timestamp": "2024-01-01T10:01:00",
+            },
         ]
         log_path = create_metrics_file(tmp_path, metrics)
 
@@ -70,9 +78,21 @@ class TestPlotLearningCurve:
     def test_creates_png_file(self, tmp_path: Path) -> None:
         """Creates a PNG file at the specified path."""
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -90.0, "timestamp": "2024-01-01T10:01:00"},
-            {"iteration": 3, "episode_reward_mean": -80.0, "timestamp": "2024-01-01T10:02:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -90.0,
+                "timestamp": "2024-01-01T10:01:00",
+            },
+            {
+                "iteration": 3,
+                "episode_reward_mean": -80.0,
+                "timestamp": "2024-01-01T10:02:00",
+            },
         ]
         log_path = create_metrics_file(tmp_path, metrics)
         output_path = tmp_path / "report" / "learning_curve.png"
@@ -85,7 +105,13 @@ class TestPlotLearningCurve:
 
     def test_creates_output_directory(self, tmp_path: Path) -> None:
         """Creates parent directories if they don't exist."""
-        metrics = [{"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"}]
+        metrics = [
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            }
+        ]
         log_path = create_metrics_file(tmp_path, metrics)
         output_path = tmp_path / "deep" / "nested" / "plot.png"
 
@@ -95,7 +121,13 @@ class TestPlotLearningCurve:
 
     def test_handles_single_iteration(self, tmp_path: Path) -> None:
         """Handles single data point gracefully."""
-        metrics = [{"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"}]
+        metrics = [
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            }
+        ]
         log_path = create_metrics_file(tmp_path, metrics)
         output_path = tmp_path / "plot.png"
 
@@ -106,7 +138,11 @@ class TestPlotLearningCurve:
     def test_handles_negative_rewards(self, tmp_path: Path) -> None:
         """Handles negative reward values correctly."""
         metrics = [
-            {"iteration": i, "episode_reward_mean": -200.0 + i * 10, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -200.0 + i * 10,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 6)
         ]
         log_path = create_metrics_file(tmp_path, metrics)
@@ -224,7 +260,13 @@ class TestGenerateSummary:
     def test_includes_experiment_name(self, tmp_path: Path) -> None:
         """Summary includes experiment directory name."""
         exp_dir = tmp_path / "my_experiment_001"
-        metrics = [{"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"}]
+        metrics = [
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            }
+        ]
         create_experiment_dir(exp_dir, metrics)
 
         summary = generate_summary(exp_dir, metrics)
@@ -234,7 +276,13 @@ class TestGenerateSummary:
     def test_includes_config_hash(self, tmp_path: Path) -> None:
         """Summary includes config hash."""
         exp_dir = tmp_path / "exp"
-        metrics = [{"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"}]
+        metrics = [
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            }
+        ]
         create_experiment_dir(exp_dir, metrics, config_hash="sha256hash123")
 
         summary = generate_summary(exp_dir, metrics)
@@ -245,7 +293,11 @@ class TestGenerateSummary:
         """Summary includes total iteration count."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": i, "episode_reward_mean": -100.0 + i, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -100.0 + i,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 6)
         ]
         create_experiment_dir(exp_dir, metrics)
@@ -258,8 +310,16 @@ class TestGenerateSummary:
         """Summary includes final reward value."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -75.5, "timestamp": "2024-01-01T10:01:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -75.5,
+                "timestamp": "2024-01-01T10:01:00",
+            },
         ]
         create_experiment_dir(exp_dir, metrics)
 
@@ -271,9 +331,21 @@ class TestGenerateSummary:
         """Summary includes best (max) reward value."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -50.0, "timestamp": "2024-01-01T10:01:00"},
-            {"iteration": 3, "episode_reward_mean": -75.0, "timestamp": "2024-01-01T10:02:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -50.0,
+                "timestamp": "2024-01-01T10:01:00",
+            },
+            {
+                "iteration": 3,
+                "episode_reward_mean": -75.0,
+                "timestamp": "2024-01-01T10:02:00",
+            },
         ]
         create_experiment_dir(exp_dir, metrics)
 
@@ -285,8 +357,16 @@ class TestGenerateSummary:
         """Summary includes AUC value."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:01:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:01:00",
+            },
         ]
         create_experiment_dir(exp_dir, metrics)
 
@@ -298,8 +378,16 @@ class TestGenerateSummary:
         """Summary includes training duration."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": 1, "episode_reward_mean": -100.0, "timestamp": "2024-01-01T10:00:00"},
-            {"iteration": 2, "episode_reward_mean": -90.0, "timestamp": "2024-01-01T10:05:00"},
+            {
+                "iteration": 1,
+                "episode_reward_mean": -100.0,
+                "timestamp": "2024-01-01T10:00:00",
+            },
+            {
+                "iteration": 2,
+                "episode_reward_mean": -90.0,
+                "timestamp": "2024-01-01T10:05:00",
+            },
         ]
         create_experiment_dir(exp_dir, metrics)
 
@@ -333,7 +421,10 @@ class TestFormatComparison:
             "config_hash_match": True,
             "config_hash_run": "abc123def456",
             "config_hash_ref": "abc123def456",
-            "config_hash_source": {"run": "config_hash.txt", "reference": "config_hash.txt"},
+            "config_hash_source": {
+                "run": "config_hash.txt",
+                "reference": "config_hash.txt",
+            },
             "config_integrity_match": True,
             "config_integrity_run": {"match": True, "source": "config.yaml"},
             "config_integrity_ref": {"match": True, "source": "config.yaml"},
@@ -435,7 +526,11 @@ class TestGenerateReport:
         """Creates report directory."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": i, "episode_reward_mean": -100.0 + i * 10, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -100.0 + i * 10,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 4)
         ]
         create_experiment_dir(exp_dir, metrics)
@@ -449,7 +544,11 @@ class TestGenerateReport:
         """Creates learning curve plot."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": i, "episode_reward_mean": -100.0 + i * 10, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -100.0 + i * 10,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 4)
         ]
         create_experiment_dir(exp_dir, metrics)
@@ -463,7 +562,11 @@ class TestGenerateReport:
         """Creates summary text file."""
         exp_dir = tmp_path / "exp"
         metrics = [
-            {"iteration": i, "episode_reward_mean": -100.0 + i * 10, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -100.0 + i * 10,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 4)
         ]
         create_experiment_dir(exp_dir, metrics)
@@ -479,7 +582,11 @@ class TestGenerateReport:
         """Report with reference includes comparison section."""
         # Create two identical experiments
         metrics = [
-            {"iteration": i, "episode_reward_mean": -100.0 + i * 10, "timestamp": f"2024-01-01T10:0{i}:00"}
+            {
+                "iteration": i,
+                "episode_reward_mean": -100.0 + i * 10,
+                "timestamp": f"2024-01-01T10:0{i}:00",
+            }
             for i in range(1, 4)
         ]
         exp_dir = create_experiment_dir(tmp_path / "exp", metrics)

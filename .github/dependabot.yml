@@ -1,0 +1,10 @@
+# Keeps the GitHub Actions in .github/workflows current. Python dependencies are
+# pinned by tools/ci.sh lock instead (see CONTRIBUTING.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore

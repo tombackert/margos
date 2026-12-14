@@ -3,7 +3,6 @@
 import random
 
 import numpy as np
-import pytest
 import torch
 
 from margos.utils.seeds import get_seed_state, set_all_seeds
@@ -116,6 +115,7 @@ class TestCrossLibraryDeterminism:
 
     def test_combined_operations_deterministic(self) -> None:
         """Combined operations from multiple RNG sources are deterministic."""
+
         def generate_values():
             set_all_seeds(42)
             py_val = random.random()
@@ -130,6 +130,7 @@ class TestCrossLibraryDeterminism:
 
     def test_interleaved_calls_deterministic(self) -> None:
         """Interleaved calls to different RNGs are deterministic."""
+
         def generate_interleaved():
             set_all_seeds(123)
             values = []

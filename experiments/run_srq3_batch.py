@@ -21,12 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from margos.analysis.compare import compare_runs
-from margos.analysis.report import calculate_auc, read_metrics
-from margos.orchestrator import run_experiment
+from margos.analysis.compare import compare_runs  # noqa: E402
+from margos.analysis.report import calculate_auc, read_metrics  # noqa: E402
+from margos.orchestrator import run_experiment  # noqa: E402
 
 CONFIG_PATH = str(ROOT / "experiments" / "configs" / "aggregation_srq3.yaml")
-CSV_PATH = ROOT / "docs" / "experiments" / "evidence" / "SRQ3" / "comparison_results.csv"
+CSV_PATH = (
+    ROOT / "docs" / "experiments" / "evidence" / "SRQ3" / "comparison_results.csv"
+)
 CSV_FIELDS = [
     "Run#",
     "Reward",
@@ -43,7 +45,11 @@ def get_run_stats(run_dir: str) -> tuple[float, float]:
     """Return (final_reward, auc) for a completed run."""
     log_path = Path(run_dir) / "logs" / "metrics.jsonl"
     metrics = read_metrics(log_path)
-    rewards = [m["episode_reward_mean"] for m in metrics if m.get("episode_reward_mean") is not None]
+    rewards = [
+        m["episode_reward_mean"]
+        for m in metrics
+        if m.get("episode_reward_mean") is not None
+    ]
     final_reward = rewards[-1] if rewards else float("nan")
     auc = calculate_auc(metrics) if len(metrics) >= 2 else 0.0
     return final_reward, auc
@@ -70,8 +76,15 @@ def append_csv_row(row: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="SRQ3 batch reproducibility runner")
-    parser.add_argument("--reference", required=True, help="Path to reference experiment directory")
-    parser.add_argument("--n", type=int, default=20, help="Number of reproduction attempts (default: 20)")
+    parser.add_argument(
+        "--reference", required=True, help="Path to reference experiment directory"
+    )
+    parser.add_argument(
+        "--n",
+        type=int,
+        default=20,
+        help="Number of reproduction attempts (default: 20)",
+    )
     args = parser.parse_args()
 
     reference_dir = str(Path(args.reference).resolve())
@@ -113,41 +126,48 @@ def main() -> None:
                 pass_count += 1
             rewards.append(run_reward)
 
-            print(f"reward={run_reward:.2f}  AUC={run_auc:.1f}  dev={reward_dev_pct:.2f}%  [{status}]")
+            print(
+                f"reward={run_reward:.2f}  AUC={run_auc:.1f}  dev={reward_dev_pct:.2f}%  [{status}]"
+            )
 
-            append_csv_row({
-                "Run#": i,
-                "Reward": f"{run_reward:.4f}",
-                "AUC": f"{run_auc:.4f}",
-                "Reward Deviation (%)": f"{reward_dev_pct:.4f}",
-                "AUC Deviation (%)": f"{auc_dev_pct:.4f}",
-                "Pass/Fail": status,
-                "Config Hash Match": "Yes" if hash_match else "No",
-                "Config Integrity Match": "Yes" if integrity_match else "No",
-            })
+            append_csv_row(
+                {
+                    "Run#": i,
+                    "Reward": f"{run_reward:.4f}",
+                    "AUC": f"{run_auc:.4f}",
+                    "Reward Deviation (%)": f"{reward_dev_pct:.4f}",
+                    "AUC Deviation (%)": f"{auc_dev_pct:.4f}",
+                    "Pass/Fail": status,
+                    "Config Hash Match": "Yes" if hash_match else "No",
+                    "Config Integrity Match": "Yes" if integrity_match else "No",
+                }
+            )
 
         except Exception as e:
             print(f"ERROR: {e}")
-            append_csv_row({
-                "Run#": i,
-                "Reward": "ERROR",
-                "AUC": "ERROR",
-                "Reward Deviation (%)": "ERROR",
-                "AUC Deviation (%)": "ERROR",
-                "Pass/Fail": "FAIL",
-                "Config Hash Match": "No",
-                "Config Integrity Match": "No",
-            })
+            append_csv_row(
+                {
+                    "Run#": i,
+                    "Reward": "ERROR",
+                    "AUC": "ERROR",
+                    "Reward Deviation (%)": "ERROR",
+                    "AUC Deviation (%)": "ERROR",
+                    "Pass/Fail": "FAIL",
+                    "Config Hash Match": "No",
+                    "Config Integrity Match": "No",
+                }
+            )
 
     # Summary statistics
     import statistics
+
     success_rate = pass_count / args.n * 100
     reward_std = statistics.stdev(rewards) if len(rewards) >= 2 else 0.0
 
-    print(f"\n{'='*50}")
+    print(f"\n{'=' * 50}")
     print(f"SRQ3 Results: {pass_count}/{args.n} passed ({success_rate:.1f}%)")
     print(f"Reward std dev: {reward_std:.4f}")
-    print(f"Threshold: ≥90% required")
+    print("Threshold: ≥90% required")
     print(f"Result: {'✓ H3 SUPPORTED' if success_rate >= 90 else '✗ H3 NOT SUPPORTED'}")
     print(f"CSV: {CSV_PATH}")
 

@@ -1,9 +1,9 @@
 """Export bundle creation."""
 
 import zipfile
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
@@ -13,7 +13,9 @@ from margos.utils.errors import MargosError
 class BundleError(MargosError):
     """Raised when bundle creation fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,
@@ -40,7 +42,7 @@ def create_manifest(experiment_dir: Path) -> dict:
 
 def export_bundle(
     experiment_dir: str,
-    output_path: str | None = None,
+    output_path: str | Path | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> str:
     """Create shareable bundle from experiment.

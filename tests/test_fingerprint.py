@@ -4,8 +4,8 @@ from pathlib import Path
 
 import yaml
 
-from margos.utils.fingerprint import capture_fingerprint, save_fingerprint
 from margos.export.importer import compare_fingerprints
+from margos.utils.fingerprint import capture_fingerprint, save_fingerprint
 
 
 class TestCaptureFingerprint:
@@ -50,7 +50,16 @@ class TestCaptureFingerprint:
         fp = capture_fingerprint()
 
         # These are the packages we track
-        expected_packages = ["ray", "torch", "numpy", "pydantic", "gymnasium", "pettingzoo", "pyzmq", "tensorboard"]
+        expected_packages = [
+            "ray",
+            "torch",
+            "numpy",
+            "pydantic",
+            "gymnasium",
+            "pettingzoo",
+            "pyzmq",
+            "tensorboard",
+        ]
         for pkg in expected_packages:
             assert pkg in fp["packages"]
 
@@ -199,8 +208,16 @@ class TestCompareFingerprints:
 
     def test_not_installed_matches_not_installed(self) -> None:
         """Both 'not installed' counts as match."""
-        fp1 = {"python": "3.10.0", "os": "Darwin", "packages": {"torch": "not installed"}}
-        fp2 = {"python": "3.10.0", "os": "Darwin", "packages": {"torch": "not installed"}}
+        fp1 = {
+            "python": "3.10.0",
+            "os": "Darwin",
+            "packages": {"torch": "not installed"},
+        }
+        fp2 = {
+            "python": "3.10.0",
+            "os": "Darwin",
+            "packages": {"torch": "not installed"},
+        }
 
         result = compare_fingerprints(fp1, fp2)
 

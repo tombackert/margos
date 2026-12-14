@@ -2,7 +2,6 @@
 
 import tempfile
 from pathlib import Path
-from typing import Optional
 
 
 def get_plugin_paths() -> tuple[Path, Path]:
@@ -18,8 +17,12 @@ def get_plugin_paths() -> tuple[Path, Path]:
     current = Path(__file__).resolve()
     repo_root = current.parent.parent.parent  # argos_zoo -> margos -> repo_root
 
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
 
     if not controller.exists():
         raise FileNotFoundError(
@@ -37,7 +40,7 @@ def get_plugin_paths() -> tuple[Path, Path]:
 
 def prepare_scenario(
     template_path: str | Path,
-    output_path: Optional[str | Path] = None,
+    output_path: str | Path | None = None,
 ) -> str:
     """Prepare a scenario file by substituting library paths.
 

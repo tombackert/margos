@@ -27,7 +27,9 @@ class TrainingConfig(BaseModel):
     """Training script configuration."""
 
     script: str = Field(..., min_length=1, description="Path to training script")
-    iterations: int = Field(default=100, ge=1, description="Number of training iterations")
+    iterations: int = Field(
+        default=100, ge=1, description="Number of training iterations"
+    )
     tensorboard: bool = Field(default=True, description="Enable TensorBoard logging")
 
 

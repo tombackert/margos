@@ -58,8 +58,13 @@ def capture_fingerprint() -> dict[str, Any]:
     }
     build = {
         "git_commit": _detect_git_commit(),
-        "controller_plugin": _fingerprint_file(_repo_root() / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"),
-        "loop_plugin": _fingerprint_file(_repo_root() / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"),
+        "controller_plugin": _fingerprint_file(
+            _repo_root() / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+        ),
+        "loop_plugin": _fingerprint_file(
+            _repo_root()
+            / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+        ),
     }
 
     return {
@@ -110,7 +115,7 @@ def _detect_argos_version() -> str:
     except (FileNotFoundError, subprocess.SubprocessError, OSError):
         return "not installed"
 
-    output = (result.stdout or result.stderr or "")
+    output = result.stdout or result.stderr or ""
     # argos3 -v colorizes its output with ANSI escapes; strip them so the
     # stored fingerprint is plain text and renders correctly in tables.
     output = strip_ansi(output).strip()

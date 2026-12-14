@@ -1,18 +1,20 @@
 """Progress indication utilities for long-running operations."""
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator, Optional
+from typing import Any
 
 from rich.console import Console
 from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
     Progress,
     SpinnerColumn,
-    TextColumn,
-    BarColumn,
+    TaskID,
     TaskProgressColumn,
+    TextColumn,
     TimeElapsedColumn,
-    MofNCompleteColumn,
 )
 
 console = Console(force_terminal=True)
@@ -40,8 +42,8 @@ class TrainingProgress:
     """
 
     def __init__(self) -> None:
-        self._progress: Optional[Progress] = None
-        self._task_id: Optional[int] = None
+        self._progress: Progress | None = None
+        self._task_id: TaskID | None = None
         self._started = False
 
     def start(self, total: int, description: str = "Training") -> None:
@@ -66,17 +68,15 @@ class TrainingProgress:
             refresh_per_second=4,
         )
         self._progress.start()
-        self._task_id = self._progress.add_task(
-            description, total=total, reward=0.0
-        )
+        self._task_id = self._progress.add_task(description, total=total, reward=0.0)
         self._started = True
 
     def update(
         self,
         current: int,
-        total: Optional[int] = None,
+        total: int | None = None,
         reward: float = 0.0,
-        description: Optional[str] = None,
+        description: str | None = None,
     ) -> None:
         """Update progress.
 
@@ -91,14 +91,14 @@ class TrainingProgress:
             self.start(total or 100)
 
         if self._progress and self._task_id is not None:
-            update_kwargs = {"completed": current, "reward": reward}
+            update_kwargs: dict[str, Any] = {"completed": current, "reward": reward}
             if total is not None:
                 update_kwargs["total"] = total
             if description is not None:
                 update_kwargs["description"] = description
             self._progress.update(self._task_id, **update_kwargs)
 
-    def finish(self, message: Optional[str] = None) -> None:
+    def finish(self, message: str | None = None) -> None:
         """Finish and close the progress bar.
 
         Args:
@@ -120,7 +120,9 @@ class TrainingProgress:
 
 
 @contextmanager
-def training_progress(total: int, description: str = "Training") -> Iterator[TrainingProgress]:
+def training_progress(
+    total: int, description: str = "Training"
+) -> Iterator[TrainingProgress]:
     """Context manager for training progress.
 
     Usage:
@@ -175,7 +177,9 @@ def progress_bar(total: int, description: str = "Processing") -> Iterator[Progre
 
 
 @contextmanager
-def mock_progress(description: str, steps: int = 10, duration: float = MIN_DISPLAY_TIME) -> Iterator[None]:
+def mock_progress(
+    description: str, steps: int = 10, duration: float = MIN_DISPLAY_TIME
+) -> Iterator[None]:
     """Display a mock progress bar that fills over a duration.
 
     Useful for stub operations that complete instantly but should show progress.
@@ -209,8 +213,8 @@ class OperationProgress:
 
     def __init__(self, description: str) -> None:
         self._description = description
-        self._progress: Optional[Progress] = None
-        self._task_id: Optional[int] = None
+        self._progress: Progress | None = None
+        self._task_id: TaskID | None = None
 
     def __enter__(self) -> "OperationProgress":
         self._progress = Progress(
@@ -234,7 +238,7 @@ class OperationProgress:
     def callback(self, current: int, total: int, description: str = "") -> None:
         """Progress callback for operations."""
         if self._progress and self._task_id is not None:
-            update_kwargs = {"completed": current, "total": total}
+            update_kwargs: dict[str, Any] = {"completed": current, "total": total}
             if description:
                 update_kwargs["description"] = f"{self._description}: {description}"
             self._progress.update(self._task_id, **update_kwargs)

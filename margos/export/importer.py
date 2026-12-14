@@ -1,19 +1,22 @@
 """Import bundle unpacking and fingerprint comparison."""
 
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
+from typing import Any
 
 import yaml
 
 from margos.utils.errors import MargosError
-from margos.utils.fingerprint import capture_fingerprint, strip_ansi
+from margos.utils.fingerprint import strip_ansi
 
 
 class ImportError(MargosError):
     """Raised when bundle import fails."""
 
-    def __init__(self, message: str, context: dict | None = None, fix: str | None = None):
+    def __init__(
+        self, message: str, context: dict | None = None, fix: str | None = None
+    ):
         super().__init__(
             message=message,
             context=context,
@@ -42,17 +45,17 @@ def validate_bundle(bundle_path: Path) -> None:
                         context={"Bundle": str(bundle_path)},
                         fix="Ensure the bundle was created with `margos export`",
                     )
-    except zipfile.BadZipFile:
+    except zipfile.BadZipFile as e:
         raise ImportError(
             message="Invalid bundle: not a valid ZIP file",
             context={"Bundle": str(bundle_path)},
             fix="Check the bundle file is not corrupted",
-        )
+        ) from e
 
 
 def import_bundle(
-    bundle_path: str,
-    target_dir: str | None = None,
+    bundle_path: str | Path,
+    target_dir: str | Path | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> str:
     """Import bundle and prepare for reproduction.
@@ -91,7 +94,7 @@ def import_bundle(
         with zipfile.ZipFile(bundle_path, "r") as zf:
             manifest_data = zf.read("manifest.yaml")
             manifest = yaml.safe_load(manifest_data)
-            exp_name = manifest.get("experiment_name", bundle_path.stem)
+            exp_name: str = manifest.get("experiment_name", bundle_path.stem)
 
         target_dir = Path("experiments") / "imported" / exp_name
     else:
@@ -174,7 +177,7 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
         Includes top-level python/os checks plus package/runtime/build
         sections, with `all_match` and `critical_match` summary flags.
     """
-    result = {}
+    result: dict[str, Any] = {}
 
     # Compare Python version
     bundle_python = bundle_fp.get("python", "unknown")
@@ -204,14 +207,20 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
     result["packages"] = packages
 
     runtime = {}
-    runtime_keys = set(bundle_fp.get("runtime", {}).keys()) | set(current_fp.get("runtime", {}).keys())
+    runtime_keys = set(bundle_fp.get("runtime", {}).keys()) | set(
+        current_fp.get("runtime", {}).keys()
+    )
     all_runtime_match = True
     for key in sorted(runtime_keys):
         # Normalize ANSI escapes and surrounding whitespace so bundles captured
         # before the strip-at-capture fix compare and render correctly against a
         # clean current environment.
-        bundle_val = strip_ansi(str(bundle_fp.get("runtime", {}).get(key, "unknown"))).strip()
-        current_val = strip_ansi(str(current_fp.get("runtime", {}).get(key, "unknown"))).strip()
+        bundle_val = strip_ansi(
+            str(bundle_fp.get("runtime", {}).get(key, "unknown"))
+        ).strip()
+        current_val = strip_ansi(
+            str(current_fp.get("runtime", {}).get(key, "unknown"))
+        ).strip()
         match = bundle_val == current_val
         runtime[key] = (bundle_val, current_val, match)
         if not match:
@@ -219,7 +228,9 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
     result["runtime"] = runtime
 
     build = {}
-    build_keys = set(bundle_fp.get("build", {}).keys()) | set(current_fp.get("build", {}).keys())
+    build_keys = set(bundle_fp.get("build", {}).keys()) | set(
+        current_fp.get("build", {}).keys()
+    )
     all_build_match = True
     for key in sorted(build_keys):
         bundle_val = bundle_fp.get("build", {}).get(key, "unknown")
@@ -232,17 +243,38 @@ def compare_fingerprints(bundle_fp: dict, current_fp: dict) -> dict:
 
     # Overall match
     result["all_match"] = (
-        result["python"][2] and result["os"][2] and all_packages_match and all_runtime_match and all_build_match
+        result["python"][2]
+        and result["os"][2]
+        and all_packages_match
+        and all_runtime_match
+        and all_build_match
     )
-    critical_package_keys = {"ray", "torch", "numpy", "gymnasium", "pettingzoo", "pyzmq", "tensorboard"}
+    critical_package_keys = {
+        "ray",
+        "torch",
+        "numpy",
+        "gymnasium",
+        "pettingzoo",
+        "pyzmq",
+        "tensorboard",
+    }
     critical_runtime_keys = {"argos"}
     critical_build_keys = {"controller_plugin", "loop_plugin"}
     result["critical_match"] = (
         result["python"][2]
         and result["os"][2]
-        and all(result["packages"].get(key, ("unknown", "unknown", True))[2] for key in critical_package_keys)
-        and all(result["runtime"].get(key, ("unknown", "unknown", True))[2] for key in critical_runtime_keys)
-        and all(result["build"].get(key, ("unknown", "unknown", True))[2] for key in critical_build_keys)
+        and all(
+            result["packages"].get(key, ("unknown", "unknown", True))[2]
+            for key in critical_package_keys
+        )
+        and all(
+            result["runtime"].get(key, ("unknown", "unknown", True))[2]
+            for key in critical_runtime_keys
+        )
+        and all(
+            result["build"].get(key, ("unknown", "unknown", True))[2]
+            for key in critical_build_keys
+        )
     )
 
     return result
@@ -305,7 +337,9 @@ def format_fingerprint_comparison(comparison: dict) -> str:
         lines.append("-" * 60)
         for name, (bundle_val, current_val, match) in comparison["runtime"].items():
             status = "[OK]" if match else "[MISMATCH]"
-            lines.append(f"  {name:15} {str(bundle_val):15} -> {str(current_val):15} {status}")
+            lines.append(
+                f"  {name:15} {str(bundle_val):15} -> {str(current_val):15} {status}"
+            )
 
     if comparison.get("build"):
         lines.append("")
@@ -313,15 +347,21 @@ def format_fingerprint_comparison(comparison: dict) -> str:
         lines.append("-" * 60)
         for name, (bundle_val, current_val, match) in comparison["build"].items():
             status = "[OK]" if match else "[MISMATCH]"
-            lines.append(f"  {name:15} {str(bundle_val):15} -> {str(current_val):15} {status}")
+            lines.append(
+                f"  {name:15} {str(bundle_val):15} -> {str(current_val):15} {status}"
+            )
 
     # Summary
     lines.append("")
     if comparison["all_match"]:
         lines.append("All environments match.")
     elif comparison.get("critical_match", False):
-        lines.append("Warning: Non-critical environment differences detected. Results may vary.")
+        lines.append(
+            "Warning: Non-critical environment differences detected. Results may vary."
+        )
     else:
-        lines.append("Warning: Critical environment differences detected. Results may vary.")
+        lines.append(
+            "Warning: Critical environment differences detected. Results may vary."
+        )
 
     return "\n".join(lines)

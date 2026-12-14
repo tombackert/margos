@@ -214,13 +214,19 @@ class TestCompareCommand:
         for target in (run_dir, ref_dir):
             (target / "logs").mkdir(parents=True)
             with open(target / "logs" / "metrics.jsonl", "w") as f:
-                f.write(json.dumps({"iteration": 1, "episode_reward_mean": -100.0}) + "\n")
-            (target / "config.yaml").write_text(yaml.dump({
-                "experiment": {"name": target.name, "seed": 42},
-                "scenario": {"file": "/tmp/scenario.argos"},
-                "training": {"script": "/tmp/train.py"},
-                "output": {"dir": "results"},
-            }))
+                f.write(
+                    json.dumps({"iteration": 1, "episode_reward_mean": -100.0}) + "\n"
+                )
+            (target / "config.yaml").write_text(
+                yaml.dump(
+                    {
+                        "experiment": {"name": target.name, "seed": 42},
+                        "scenario": {"file": "/tmp/scenario.argos"},
+                        "training": {"script": "/tmp/train.py"},
+                        "output": {"dir": "results"},
+                    }
+                )
+            )
 
         (run_dir / "config_hash.txt").write_text("runhash")
         (ref_dir / "config_hash.txt").write_text("refhash")
@@ -423,7 +429,7 @@ class TestOutputStructure:
         dir_name = output_dirs[0].name
         assert dir_name.startswith("my_exp_")
         # Check timestamp format: YYYYMMDD-HHMMSS
-        timestamp = dir_name[len("my_exp_"):]
+        timestamp = dir_name[len("my_exp_") :]
         assert len(timestamp) == 15  # 8 + 1 + 6
         assert timestamp[8] == "-"
 

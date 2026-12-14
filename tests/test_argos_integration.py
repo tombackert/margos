@@ -8,10 +8,7 @@ Run with: pytest tests/test_argos_integration.py -v
 Skip with: pytest tests/test_argos_integration.py -v -m "not argos"
 """
 
-import os
-import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -35,16 +32,24 @@ def argos_available() -> bool:
 def margos_plugins_available() -> bool:
     """Check if Margos plugins are built."""
     repo_root = Path(__file__).parent.parent
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
     return controller.exists() and loop_fn.exists()
 
 
 def get_plugin_paths() -> tuple[Path, Path]:
     """Get absolute paths to built plugin libraries."""
     repo_root = Path(__file__).parent.parent
-    controller = repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
-    loop_fn = repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    controller = (
+        repo_root / "argos_plugins/build/controllers/libmy_ipc_controller.dylib"
+    )
+    loop_fn = (
+        repo_root / "argos_plugins/build/loop_functions/libzoo_loop_functions.dylib"
+    )
     return controller.resolve(), loop_fn.resolve()
 
 
@@ -110,7 +115,7 @@ class TestArgosEnvIntegration:
         assert len(env.agents) == 5  # 5 footbots in scenario
 
         # Check observation structure
-        for agent_id, agent_obs in obs.items():
+        for _agent_id, agent_obs in obs.items():
             assert "proximity" in agent_obs
             assert "position" in agent_obs
             assert agent_obs["proximity"].shape == (24,)
@@ -190,8 +195,8 @@ class TestArgosEnvIntegration:
         env.reset(seed=42)
 
         # Run until truncation
-        for step in range(10):
-            actions = {agent: 0 for agent in env.agents}  # stop action
+        for _step in range(10):
+            actions = dict.fromkeys(env.agents, 0)  # stop action
             if not env.agents:
                 break
             obs, rewards, terms, truncs, infos = env.step(actions)

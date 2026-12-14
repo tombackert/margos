@@ -2,10 +2,12 @@
 
 Replaces stdout prints with a lightweight logger to allow quiet/test modes.
 """
-import zmq  # type: ignore[import-untyped]
+
 import time
-from typing import Optional
-from .logging_utils import get_logger, SimpleLogger
+
+import zmq  # type: ignore[import-untyped]
+
+from .logging_utils import SimpleLogger, get_logger
 
 
 class ZMQClient:
@@ -31,7 +33,7 @@ class ZMQClient:
         timeout_ms: int = 5000,
         handshake_attempts: int = 3,
         handshake_timeout_ms: int = 1000,
-        logger: Optional[SimpleLogger] = None,
+        logger: SimpleLogger | None = None,
     ):
         self.context = zmq.Context()
         self.port = port
@@ -42,9 +44,7 @@ class ZMQClient:
 
         self.poller = zmq.Poller()
         self._create_socket()
-        self.logger.debug(
-            "ZMQClient initialized", port=port, timeout_ms=timeout_ms
-        )
+        self.logger.debug("ZMQClient initialized", port=port, timeout_ms=timeout_ms)
 
     def _create_socket(self):
         # (Re)create and register a REQ socket
@@ -64,7 +64,7 @@ class ZMQClient:
             self.socket.close(0)
         except Exception:
             pass
-        self.socket = None
+        self.socket = None  # type: ignore[assignment]
 
     def _handshake(self):
         # Simple 'ping' handshake to realign REQ/REP state machine after recovery
@@ -101,13 +101,10 @@ class ZMQClient:
         Raises:
             TimeoutError: If no reply is received within the specified timeout.
         """
-        request = {
-            "command": command,
-            "payload": payload or {}
-        }
+        request = {"command": command, "payload": payload or {}}
 
         attempt = 0
-        last_exc = None
+        last_exc: Exception | None = None
         while attempt <= retries:
             try:
                 self.socket.send_json(request)
@@ -135,7 +132,9 @@ class ZMQClient:
         # Exhausted
         if isinstance(last_exc, TimeoutError):
             raise TimeoutError(
-                "No response from C++ simulator within the timeout period") from last_exc
+                "No response from C++ simulator within the timeout period"
+            ) from last_exc
+        assert last_exc is not None, "retries must be >= 0"
         raise last_exc
 
     def close(self):

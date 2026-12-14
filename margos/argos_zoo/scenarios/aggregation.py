@@ -36,31 +36,32 @@ The first step (first_step=True) returns 0.0 and initializes the cache.
 """
 
 from __future__ import annotations
-from typing import Dict, Any, Optional, Tuple
-import numpy as np
 
+from typing import Any
+
+import numpy as np
 
 __all__ = ["aggregation_reward"]
 
 
 def aggregation_reward(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     beta: float = 1.0,
     alpha: float = 0.4,
     gamma: float = 0.3,
     mu: float = 0.2,
     eps: float = 1e-6,
-) -> Tuple[float, Optional[Dict[str, float]], Dict[str, Any]]:
+) -> tuple[float, dict[str, float] | None, dict[str, Any]]:
     """Computes simplified team reward.
 
     per_agent return is permanently disabled (always None).
     """
     agents = data.get("agents", [])
     positions = data.get("positions")  # (N,3) oder None
-    prev: Dict[str, Any] = data.get("prev", {})
+    prev: dict[str, Any] = data.get("prev", {})
     first_step: bool = bool(data.get("first_step", False))
 
-    metrics: Dict[str, Any] = {}
+    metrics: dict[str, Any] = {}
     if positions is None or len(agents) == 0:
         metrics["reward"] = 0.0
         return 0.0, None, metrics

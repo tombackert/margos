@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .callbacks import MetricsLogger, TensorBoardLogger, TENSORBOARD_AVAILABLE
+from .callbacks import TENSORBOARD_AVAILABLE, MetricsLogger, TensorBoardLogger
 
 
 def create_logger(output_dir: Path | str) -> MetricsLogger:

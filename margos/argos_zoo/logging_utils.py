@@ -8,11 +8,13 @@ Provides:
 Rationale: Avoid pulling in Python's full logging configuration complexity for
 this small project while enabling a quiet / reduced output mode in CI and tests.
 """
+
 from __future__ import annotations
+
+import datetime as _dt
 import json
 import sys
-import datetime as _dt
-from typing import Any, Dict
+from typing import Any
 
 _LEVEL_ORDER = {"DEBUG": 10, "INFO": 20, "WARN": 30, "ERROR": 40}
 
@@ -35,7 +37,7 @@ class SimpleLogger:
             return
         ts = _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
         if self.log_format == "json":
-            record: Dict[str, Any] = {"ts": ts, "level": level, "msg": message}
+            record: dict[str, Any] = {"ts": ts, "level": level, "msg": message}
             if fields:
                 record.update(fields)
             sys.stdout.write(json.dumps(record, ensure_ascii=False) + "\n")

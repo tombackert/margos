@@ -17,7 +17,9 @@ def test_main_requires_auc_match_for_pass(monkeypatch, tmp_path, capsys) -> None
     monkeypatch.setattr(
         run_srq3_batch,
         "get_run_stats",
-        lambda run_dir: (-80.0, -445.0) if Path(run_dir) == reference_dir else (-80.0, -460.0),
+        lambda run_dir: (
+            (-80.0, -445.0) if Path(run_dir) == reference_dir else (-80.0, -460.0)
+        ),
     )
     monkeypatch.setattr(run_srq3_batch, "get_config_hash", lambda run_dir: "abc123")
     monkeypatch.setattr(

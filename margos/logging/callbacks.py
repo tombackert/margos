@@ -3,7 +3,7 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from ray.rllib.algorithms.callbacks import DefaultCallbacks
 
@@ -13,7 +13,7 @@ try:
     TENSORBOARD_AVAILABLE = True
 except ImportError:
     TENSORBOARD_AVAILABLE = False
-    SummaryWriter = None
+    SummaryWriter = None  # type: ignore[assignment,misc]
 
 
 def extract_metrics(result: dict[str, Any]) -> dict[str, Any]:
@@ -149,15 +149,21 @@ class TensorBoardLogger(DefaultCallbacks):
 
         # Log to TensorBoard
         if metrics.get("episode_reward_mean") is not None:
-            self._writer.add_scalar("reward/mean", metrics["episode_reward_mean"], iteration)
+            self._writer.add_scalar(
+                "reward/mean", metrics["episode_reward_mean"], iteration
+            )
         if metrics.get("episode_reward_min") is not None:
-            self._writer.add_scalar("reward/min", metrics["episode_reward_min"], iteration)
+            self._writer.add_scalar(
+                "reward/min", metrics["episode_reward_min"], iteration
+            )
         if metrics.get("episode_reward_max") is not None:
-            self._writer.add_scalar("reward/max", metrics["episode_reward_max"], iteration)
+            self._writer.add_scalar(
+                "reward/max", metrics["episode_reward_max"], iteration
+            )
         self._writer.flush()
 
     def close(self) -> None:
         """Close the TensorBoard writer."""
         if self._writer is not None:
             self._writer.close()
-            self._writer = None
+            self._writer = None  # type: ignore[assignment]

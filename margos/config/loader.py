@@ -39,7 +39,7 @@ def load_config(path: str) -> MargosConfig:
             message="Invalid YAML syntax",
             context={"Path": str(config_path), "Error": str(e)},
             fix="Check the YAML file for syntax errors",
-        )
+        ) from e
 
     if raw_config is None:
         raise ValidationError(
@@ -64,7 +64,7 @@ def load_config(path: str) -> MargosConfig:
             message=f"Config validation failed: {error_msg}",
             context={"Path": str(config_path), "Field": field_path},
             fix="Check the config file matches the expected schema",
-        )
+        ) from e
 
 
 def resolve_paths(config: MargosConfig, base_dir: Path) -> MargosConfig:
@@ -87,7 +87,7 @@ def resolve_paths(config: MargosConfig, base_dir: Path) -> MargosConfig:
         raise ValidationError(
             message="Scenario file not found",
             context={"Path": str(scenario_path)},
-            fix=f"Create the scenario file or check the path in config",
+            fix="Create the scenario file or check the path in config",
         )
 
     script_path = base_dir / config.training.script
@@ -95,7 +95,7 @@ def resolve_paths(config: MargosConfig, base_dir: Path) -> MargosConfig:
         raise ValidationError(
             message="Training script not found",
             context={"Path": str(script_path)},
-            fix=f"Create the training script or check the path in config",
+            fix="Create the training script or check the path in config",
         )
 
     return MargosConfig(
@@ -143,7 +143,9 @@ def save_frozen_config(config: MargosConfig, output_dir: Path) -> Path:
     return config_path
 
 
-def read_config_hash(output_dir: str | Path) -> tuple[str, Literal["config_hash.txt", "config.yaml"]]:
+def read_config_hash(
+    output_dir: str | Path,
+) -> tuple[str, Literal["config_hash.txt", "config.yaml"]]:
     """Read an experiment config hash from artifacts.
 
     Prefers the persisted ``config_hash.txt`` artifact. If it is missing,
@@ -180,7 +182,7 @@ def read_config_hash(output_dir: str | Path) -> tuple[str, Literal["config_hash.
             message="Frozen config is invalid YAML",
             context={"Path": str(config_path), "Error": str(e)},
             fix="Regenerate the experiment artifacts from a valid run",
-        )
+        ) from e
 
     if raw_config is None:
         raise ValidationError(
@@ -196,6 +198,6 @@ def read_config_hash(output_dir: str | Path) -> tuple[str, Literal["config_hash.
             message="Frozen config does not match schema",
             context={"Path": str(config_path), "Error": str(e)},
             fix="Regenerate the experiment artifacts from a valid run",
-        )
+        ) from e
 
     return hash_config(config), "config.yaml"

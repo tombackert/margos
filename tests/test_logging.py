@@ -102,6 +102,7 @@ class TestMetricsLogger:
         assert metrics["episode_reward_min"] == -150.0
         assert metrics["episode_reward_max"] == -50.0
 
+
 class TestCreateLogger:
     """Tests for create_logger factory function."""
 
